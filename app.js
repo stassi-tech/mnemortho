@@ -11,8 +11,9 @@
    v1 : l'ossature (copie de MNEMOSCIENCES v13 : hors connexion, menu ☰ sur smartphone, atelier de prononciation commun),
         les personnages, la mosaïque, et tout le CE1 – CE2 : lettres muettes, familles de mots, sons, h, ph et accent
         circonflexe, homophones, dictée de mots ; homophones a/à…, règles 1, 2, 3, 5 ; le texte à corriger (étiquettes
-        verte et rouge) ; bilans et quiz de cours. */
-const APP_VERSION = 'v1';
+        verte et rouge) ; bilans et quiz de cours.
+   v2 : les images de la mosaïque sont trouvées aussi dans un dossier « mosaïque » (avec tréma), comme sur GitHub. */
+const APP_VERSION = 'v2';
 
 const $ = (id) => document.getElementById(id);
 const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -1533,7 +1534,9 @@ const BG_MOSAIC_FILES = [
 ];
 function initMosaic() {
   const c = $('bg-mosaic');
-  const tuile = (f, cl) => `<div class="bg-tile${cl ? ` ${cl}` : ''}"><img src="assets/mosaique/${encodeURIComponent(f)}" alt="" loading="lazy" draggable="false" onerror="this.style.visibility='hidden'" /></div>`;
+  /* v2 : sur GitHub, le dossier s'appelle « mosaïque » (avec un tréma), sur l'ordinateur « mosaique » :
+     on essaie d'abord sans tréma, puis avec ; si aucune des deux adresses ne répond, la case reste vide. */
+  const tuile = (f, cl) => `<div class="bg-tile${cl ? ` ${cl}` : ''}"><img src="assets/mosaique/${encodeURIComponent(f)}" data-autre="assets/mosa%C3%AFque/${encodeURIComponent(f)}" alt="" loading="lazy" draggable="false" onerror="if(this.dataset.autre){this.src=this.dataset.autre;this.dataset.autre='';}else{this.style.visibility='hidden';}" /></div>`;
   c.innerHTML = tuile(BG_MOSAIC_CENTRE, 'bg-centre') + BG_MOSAIC_FILES.map((f) => tuile(f)).join('');
   c.querySelectorAll('.bg-tile').forEach((tile) => {
     tile.addEventListener('click', () => {
