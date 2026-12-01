@@ -1,4 +1,4 @@
-/* MNEMORTHO v19 — app.js (assemblé) */
+/* MNEMORTHO v21 — app.js (assemblé) */
 /* ============================================================
    MNEMORTHO — programme de l'application
    L'orthographe à travers la mémoire, du CE1 à la 3e.
@@ -51,8 +51,10 @@
         pas de guillemets sur une lettre du titre coupée par le trou (« la m…son »).
    v17 : quiz de cours : la réponse (une notion) n'est jamais en rouge, elle est en jaune, et séparée du mot d'avant.
    v18 : la voix explique en phrases toutes les explications d'orthographe lexicale de 4e – 3e (synonyme : pourquoi les deux y…).
-   v19 : option gaucher (marge à gauche), dans 🎨, commune aux applications MNEMO. */
-const APP_VERSION = 'v19';
+   v19 : option gaucher (marge à gauche), dans 🎨, commune aux applications MNEMO.
+   v20 : questions d'étymologie 4e – 3e reformulées par Stéphane (« Quel est le mot savant de la même famille ? »).
+   v21 : la question sur « évêque » reprend la même forme. */
+const APP_VERSION = 'v21';
 
 const $ = (id) => document.getElementById(id);
 const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -2849,14 +2851,14 @@ const B_ETYMO = [
   QX("Le s muet de <strong>legs</strong> (ce qu'on lègue) vient…", "d'une confusion avec le latin legatum et le mot lais", ["du verbe léguer", "d'un pluriel ancien"], "<em>legs</em> vient de <em>laisser</em> (ancien <em>lais</em>) ; on l'a écrit avec g et s par confusion avec <em>léguer</em>.", 1),
   QX("Le h de <strong>huile</strong>, <strong>huit</strong>, <strong>huître</strong> a été ajouté pour…", "qu'on ne lise pas v (u et v s'écrivaient pareil)", ["faire joli", "marquer une origine grecque"], "Sans h, on aurait pu lire « vile », « vit ». Le latin disait <em>oleum, octo, ostrea</em>.", 1),
   QX("<strong>Nénuphar</strong> s'écrit avec ph (ou avec f depuis 1990) car on croyait que le mot venait…", "du grec, alors qu'il vient de l'arabe et du persan", ["du latin", "de l'anglais"], "Une fausse étymologie : <em>nénufar</em> est l'orthographe de 1990, plus fidèle à l'origine.", 1),
-  QX("Le mot <strong>chef</strong> vient du latin <em>caput</em>. Quel mot savant de la même famille ?", "capitaine", ["chèvre", "chétif"], "<em>caput</em> (la tête) : <em>chef</em>, <em>capitaine</em>, <em>capital</em>, <em>décapiter</em>.", 0),
-  QX("Le mot <strong>œil</strong> vient de <em>oculus</em>. Quel mot savant de la même famille ?", "oculiste", ["œillet", "occulte"], "<em>oculus</em> : <em>oculaire, oculiste, binoculaire</em>.", 0),
-  QX("Le mot <strong>eau</strong> vient de <em>aqua</em>. Quel mot savant de la même famille ?", "aquatique", ["équateur", "acquitter"], "<em>aqua</em> : <em>aquarium, aquatique, aqueduc</em>.", 0),
-  QX("Le mot <strong>lait</strong> vient de <em>lac, lactis</em>. Quel mot savant de la même famille ?", "lactose", ["lacet", "laitue"], "<em>lactis</em> : <em>lactique, lactose, allaiter</em> (le t !). (La <em>laitue</em> en vient aussi, mais c'est un mot populaire.)", 1),
-  QX("Le mot <strong>nuit</strong> vient de <em>nox, noctis</em>. Quel adjectif savant ?", "nocturne", ["nuisible", "nocif"], "<em>noctis</em> : <em>nocturne, noctambule</em>.", 0),
-  QX("Le mot <strong>mer</strong> vient de <em>mare</em>. Quel adjectif savant ?", "maritime", ["marron", "martial"], "<em>mare</em> : <em>marin, maritime, marée</em>.", 0),
+  QX("Le mot <strong>chef</strong> vient du latin <em>caput</em>. Quel est le mot savant de la même famille ?", "capitaine", ["chèvre", "chétif"], "<em>caput</em> (la tête) : <em>chef</em>, <em>capitaine</em>, <em>capital</em>, <em>décapiter</em>.", 0),
+  QX("Le mot <strong>œil</strong> vient de <em>oculus</em>. Quel est le mot savant de la même famille ?", "oculiste", ["œillet", "occulte"], "<em>oculus</em> : <em>oculaire, oculiste, binoculaire</em>.", 0),
+  QX("Le mot <strong>eau</strong> vient de <em>aqua</em>. Quel est le mot savant de la même famille ?", "aquatique", ["équateur", "acquitter"], "<em>aqua</em> : <em>aquarium, aquatique, aqueduc</em>.", 0),
+  QX("Le mot <strong>lait</strong> vient de <em>lac, lactis</em>. Quel est le mot savant de la même famille ?", "lactose", ["lacet", "laitue"], "<em>lactis</em> : <em>lactique, lactose, allaiter</em> (le t !). (La <em>laitue</em> en vient aussi, mais c'est un mot populaire.)", 1),
+  QX("Le mot <strong>nuit</strong> vient de <em>nox, noctis</em>. Quel est l’adjectif savant de la même famille ?", "nocturne", ["nuisible", "nocif"], "<em>noctis</em> : <em>nocturne, noctambule</em>.", 0),
+  QX("Le mot <strong>mer</strong> vient de <em>mare</em>. Quel est l’adjectif savant de la même famille ?", "maritime", ["marron", "martial"], "<em>mare</em> : <em>marin, maritime, marée</em>.", 0),
   QX("Le mot <strong>dent</strong> vient de <em>dens, dentis</em>. Le mot grec équivalent donne…", "orthodontiste", ["dentiste", "dentelle"], "Grec <em>odous, odontos</em> : <em>orthodontiste</em> (qui redresse les dents).", 1),
-  QX("<strong>Évêque</strong> vient du grec <em>episkopos</em>. Quel mot savant en vient aussi ?", "épiscopal", ["épisode", "épicier"], "<em>episkopos</em> → <em>évêque</em> (populaire) et <em>épiscopal</em> (savant).", 1),
+  QX("Le mot <strong>évêque</strong> vient du grec <em>episkopos</em>. Quel est le mot savant de la même famille ?", "épiscopal", ["épisode", "épicier"], "<em>episkopos</em> → <em>évêque</em> (populaire) et <em>épiscopal</em> (savant).", 1),
   QX("Le circonflexe de <strong>hôpital</strong> remplace…", "un s (hospitalier)", ["un e", "un h"], "Ancien <em>hospital</em>.", 0),
   QX("Le circonflexe de <strong>bête</strong> remplace…", "un s (bestial)", ["un e", "un t"], "Ancien <em>beste</em> : <em>bestiole, bestiaire</em>.", 0),
   QX("Le circonflexe de <strong>croûte</strong> remplace…", "un s (crustacé)", ["un u", "un t"], "Latin <em>crusta</em> : <em>crustacé, incruster</em>.", 1),
