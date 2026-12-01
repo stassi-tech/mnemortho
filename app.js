@@ -1,3 +1,4 @@
+/* MNEMORTHO v3 — app.js (assemblé) */
 /* ============================================================
    MNEMORTHO — programme de l'application
    L'orthographe à travers la mémoire, du CE1 à la 3e.
@@ -12,8 +13,11 @@
         les personnages, la mosaïque, et tout le CE1 – CE2 : lettres muettes, familles de mots, sons, h, ph et accent
         circonflexe, homophones, dictée de mots ; homophones a/à…, règles 1, 2, 3, 5 ; le texte à corriger (étiquettes
         verte et rouge) ; bilans et quiz de cours.
-   v2 : les images de la mosaïque sont trouvées aussi dans un dossier « mosaïque » (avec tréma), comme sur GitHub. */
-const APP_VERSION = 'v2';
+   v2 : les images de la mosaïque sont trouvées aussi dans un dossier « mosaïque » (avec tréma), comme sur GitHub.
+   v3 : les deux boutons de l'accueil ont la même taille ; tout le CM1 – CM2 : préfixes et suffixes, mots latins et grecs,
+        consonnes doubles, homophones lexicaux, dictée de mots ; homophones ou/où, la/là…, règles 1, 2, 3, 4, 5, 7, 8 et 9 ;
+        quatre textes à corriger de quinze fautes (Verne, Malot, Kipling, Daudet) ; bilans et quiz de cours. */
+const APP_VERSION = 'v3';
 
 const $ = (id) => document.getElementById(id);
 const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -502,7 +506,7 @@ const regle = '<strong>Si tu te trompes, tu as droit à un deuxième essai.</str
 
 /* Les dix règles de la fiche commune (et, au CE, les homophones de base), avec leur étiquette rouge courte */
 const REGLES = {
-  H: { court: 'a/à, et/est…', nom: 'Les homophones a/à, et/est, on/ont, son/sont' },
+  H: { court: 'homophones', nom: 'Les homophones (a/à, et/est, ou/où, la/là…)' },
   R1: { court: 'é/er/ez/imparfait', nom: 'Règle 1 : é/er/ez/imparfait' },
   R2: { court: 'accord S/V', nom: 'Règle 2 : accord sujet/verbe' },
   R3: { court: 'accord A/N', nom: 'Règle 3 : accord adjectif/nom' },
@@ -533,6 +537,22 @@ const PARCOURS = {
       consigne: `<strong>Bilan</strong> : tout ce que tu as appris sur l'orthographe des mots, mélangé. Quatorze questions, de plus en plus difficiles. ${regle}` },
     { jeu: 'ce-quiz-lex', quiz: 'ce-lexique', n: 12, titre: 'Quiz de cours : l\'orthographe des mots', classes: ['ce'], quizCours: true,
       consigne: '<strong>Quiz de cours</strong> : 12 questions tirées au hasard parmi les mots à connaître (lettre muette, famille, préfixe, suffixe, homophone…). Ce sont toujours les mêmes questions qui reviennent : à la fin, tu les sauras par cœur.' },
+    { jeu: 'cm-affixes', gen: 'affixes', titre: 'Les préfixes et les suffixes qui changent l\'écriture', classes: ['cm'],
+      consigne: `Pourquoi deux l à illisible, deux r à irréel, deux p à apporter ? Parce que le préfixe s'est collé au radical en se transformant. Et pourquoi permission avec ss, mais invention avec t ? Regarde la famille du verbe ! ${regle}` },
+    { jeu: 'cm-latin', gen: 'latin', titre: 'Les mots venus du latin', classes: ['cm'],
+      consigne: `Le p de temps, le g de doigt, l'accent de château : ces lettres viennent du latin (tempus, digitus, castellum). On les retrouve dans les mots savants de la même famille : temporaire, digital, châtelain. ${regle}` },
+    { jeu: 'cm-grec', gen: 'grec', titre: 'Les mots venus du grec', classes: ['cm'],
+      consigne: `ph, th, ch qui se dit [k], y : ce sont les traces du grec. Géographie, téléphone, chronomètre, thermomètre : découvre ce que veulent dire ces morceaux de mots. ${regle}` },
+    { jeu: 'cm-doubles', gen: 'doubles', titre: 'Les consonnes doubles', classes: ['cm'],
+      consigne: `Appeler, attendre, arriver, accident, difficile : quand faut-il doubler la consonne ? Souvent à cause d'un préfixe latin. Et n'oublie pas : jamais d'accent sur un e devant une consonne double. ${regle}` },
+    { jeu: 'cm-homolex', gen: 'homolex2', titre: 'Les homophones : conte, compte ou comte ?', classes: ['cm'],
+      consigne: `Conte, compte, comte ; cour, cours, court ; foi, fois, foie : c'est le sens de la phrase, et la famille du mot (conter, compter, comtesse), qui disent comment l'écrire. ${regle}` },
+    { jeu: 'cm-mots', gen: 'motscm', titre: 'Les mots à retenir : la dictée de mots', classes: ['cm'],
+      consigne: `Écoute le mot, puis écris-le : des mots invariables (cependant, lorsque, néanmoins…), des consonnes doubles, des mots venus du latin et du grec. Après chaque mot, une explication t'aide à le retenir. <strong>Si tu te trompes, tu as droit à un deuxième essai.</strong>` },
+    { jeu: 'cm-bilan-lex', mix: ['affixes', 'latin', 'grec', 'doubles', 'homolex2', 'motscm'], n: 14, titre: 'Tout sur l\'orthographe des mots (CM)', classes: ['cm'], bilan: true,
+      consigne: `<strong>Bilan</strong> : tout ce que tu as appris au CM sur l'orthographe des mots, mélangé. Quatorze questions, de plus en plus difficiles. ${regle}` },
+    { jeu: 'cm-quiz-lex', quiz: 'cm-lexique', n: 12, titre: 'Quiz de cours : l\'orthographe des mots (CM)', classes: ['cm'], quizCours: true,
+      consigne: '<strong>Quiz de cours</strong> : 12 questions tirées au hasard parmi ce qu\'il faut savoir (préfixes, suffixes, mots populaires et savants, latin et grec…). Ce sont toujours les mêmes questions qui reviennent.' },
   ],
   regles: [
     { jeu: 'ce-homo', gen: 'homo', titre: 'a ou à, et ou est, on ou ont, son ou sont', classes: ['ce'],
@@ -551,6 +571,28 @@ const PARCOURS = {
       consigne: '<strong>Bilan</strong> : un texte d\'après un conte célèbre, dans lequel <strong>dix fautes</strong> se sont glissées. Trouve-les ! Touche un mot mal écrit, corrige-le (<span class="co-ex vert">étiquette verte</span>), puis choisis la règle qui explique la faute (<span class="co-ex rouge">étiquette rouge</span>). Chaque faute bien corrigée vaut ½ point, chaque règle bien trouvée ½ point.' },
     { jeu: 'ce-quiz-regles', quiz: 'ce-regles', n: 12, titre: 'Quiz de cours : les règles', classes: ['ce'], quizCours: true,
       consigne: '<strong>Quiz de cours</strong> : 12 questions tirées au hasard parmi les règles à savoir par cœur (les « trucs » pour choisir entre a et à, é et er, ces et ses…). Ce sont toujours les mêmes questions qui reviennent.' },
+    { jeu: 'cm-homo', gen: 'homo2', titre: 'Les homophones : ou/où, la/là, peu/peut, leur/leurs…', classes: ['cm'],
+      consigne: `<strong>ou</strong> = ou bien ; <strong>où</strong> = le lieu ; <strong>là</strong> = ici ; <strong>peut</strong> = pouvait ; <strong>leur</strong> devant un verbe ne prend jamais de s. Remplace pour vérifier ! ${regle}` },
+    { jeu: 'cm-r1', gen: 'r1cm', titre: 'Règle 1 : é/er/ez/imparfait', classes: ['cm'],
+      consigne: `Se prononcent [é] : <strong>é</strong> (participe passé : « vendu »), <strong>er</strong> (infinitif : « vendre »), <strong>ez</strong> (vous). Se prononce [è] : l'imparfait (<strong>-ais, -ait, -aient</strong>). ${regle}` },
+    { jeu: 'cm-r2', gen: 'r2cm', titre: 'Règle 2 : l\'accord sujet/verbe', classes: ['cm'],
+      consigne: `Cherche le vrai sujet : « qui est-ce qui… ? ». Attention aux pièges : le sujet éloigné (les chiens <em>du voisin</em>), le sujet après le verbe, le pronom qui fait écran (je <em>les</em> vois), et <em>qui</em> (c'est moi qui <em>fais</em>). ${regle}` },
+    { jeu: 'cm-r3', gen: 'r3cm', titre: 'Règle 3 : l\'accord adjectif/nom', classes: ['cm'],
+      consigne: `Tous les adjectifs s'accordent avec le nom, même loin de lui ou après le verbe être — sauf les adjectifs numéraux (quatre hommes) et les couleurs composées (des robes vert clair). ${regle}` },
+    { jeu: 'cm-r4', gen: 'r4cm', titre: 'Règle 4 : se/ce', classes: ['cm'],
+      consigne: `<strong>se</strong> devant un verbe pronominal (il se lave : je <em>me</em> lave). <strong>ce</strong> devant un nom (ce chien), devant être (c'est), devant qui, que, quoi, dont (ce qui, ce que). ${regle}` },
+    { jeu: 'cm-r5', gen: 'r5cm', titre: 'Règle 5 : ses/ces, c\'est/s\'est', classes: ['cm'],
+      consigne: `<strong>ses</strong> = les siens ; <strong>ces</strong> = ceux que je montre ; <strong>c'est</strong> = cela est ; <strong>s'est</strong> = devant un participe, avec un verbe pronominal (il s'est levé). ${regle}` },
+    { jeu: 'cm-r7', gen: 'r7cm', titre: 'Règle 7 : ai ou ais ?', classes: ['cm'],
+      consigne: `<strong>-ai</strong> se prononce [é] : le futur (je chanterai), le passé simple (je chantai). <strong>-ais</strong> se prononce [è] : le conditionnel (je chanterais), l'imparfait (je chantais). Truc : remplace par <em>nous</em>. ${regle}` },
+    { jeu: 'cm-r9', gen: 'r9cm', titre: 'Règles 8 et 9 : le participe passé', classes: ['cm'],
+      consigne: `Règle 8 : pour trouver la fin d'un participe, mets-le au féminin (une leçon apprise → appris). Règle 9 : avec <strong>être</strong>, il s'accorde avec le sujet (elles sont parties) ; avec <strong>avoir</strong>, il ne s'accorde pas avec le sujet (elles ont chanté). ${regle}` },
+    { jeu: 'cm-bilan-regles', mix: ['homo2', 'r1cm', 'r2cm', 'r3cm', 'r4cm', 'r5cm', 'r7cm', 'r9cm'], n: 14, titre: 'Toutes les règles du CM', classes: ['cm'], bilan: true,
+      consigne: `<strong>Bilan</strong> : les homophones et les règles 1, 2, 3, 4, 5, 7, 8 et 9, mélangés. Quatorze questions, de plus en plus difficiles. ${regle}` },
+    { jeu: 'cm-corrige', corrige: 'cm', titre: 'Le texte à corriger (CM)', classes: ['cm'], bilan: true, codes: ['H', 'R1', 'R2', 'R3', 'R4', 'R5', 'R7', 'R8', 'R9'],
+      consigne: '<strong>Bilan</strong> : un texte d\'après un grand livre (Jules Verne, Hector Malot, Kipling, Daudet), dans lequel <strong>quinze fautes</strong> se sont glissées. Touche un mot mal écrit, corrige-le (<span class="co-ex vert">étiquette verte</span>), puis choisis la règle qui explique la faute (<span class="co-ex rouge">étiquette rouge</span>). Chaque faute bien corrigée vaut ½ point, chaque règle bien trouvée ½ point.' },
+    { jeu: 'cm-quiz-regles', quiz: 'cm-regles', n: 12, titre: 'Quiz de cours : les règles (CM)', classes: ['cm'], quizCours: true,
+      consigne: '<strong>Quiz de cours</strong> : 12 questions tirées au hasard parmi les règles à savoir par cœur. Ce sont toujours les mêmes questions qui reviennent.' },
   ],
 };
 
@@ -1067,7 +1109,7 @@ const MOTS_CE = [
   ['monde', 'Il y a du ~ dans la rue.', '<strong>monde</strong> : <strong>on</strong> devant d (pas de m : ce n\'est ni m, ni b, ni p).'],
   ['maison', 'Ma ~ a un jardin.', '<strong>maison</strong> : <strong>ai</strong>, et un seul s qui chante [z].'],
 ];
-const B_MOTSCE = MOTS_CE.map(([w, ph, e, dur, aussi]) => {
+const fabriqueMots = (L) => L.map(([w, ph, e, dur, aussi]) => {
   const phrase = ph.replace('~', w).replace(/^./, (c) => c.toUpperCase());
   return {
     mot: true, r: w, aussi, n: dur ? 1 : 0,
@@ -1076,6 +1118,7 @@ const B_MOTSCE = MOTS_CE.map(([w, ph, e, dur, aussi]) => {
     e: `${phrase.replace(w, `<strong>${w}</strong>`).replace(/<strong>([^<]*)<\/strong>/, '<strong>$1</strong>')}<br>${e}`,
   };
 });
+const B_MOTSCE = fabriqueMots(MOTS_CE);
 GEN.motsce = genBanque(B_MOTSCE, 'Les mots à retenir');
 /* ============================================================
    CE1 – CE2 · ORTHOGRAPHE GRAMMATICALE
@@ -1222,6 +1265,373 @@ const B_R5CE = [
 ];
 GEN.r5ce = genBanque(B_R5CE, 'Règle 5 : ses/ces');
 /* ============================================================
+   CM1 – CM2 · ORTHOGRAPHE LEXICALE
+   ============================================================ */
+const QX = (q, r, f, e, n, v) => ({ q, r, f, e, n, v });
+
+/* --- Les préfixes et les suffixes : quand le préfixe change l'écriture --- */
+const B_AFFIXES = [
+  QX('Le contraire de <strong>lisible</strong>, c\'est…', 'illisible', ['inlisible', 'ilisible'], 'Le préfixe <strong>in-</strong> devient <strong>il-</strong> devant un l : <em>il</em> + <em>lisible</em> = <strong>illisible</strong>, d\'où les deux l.'),
+  QX('Le contraire de <strong>réel</strong>, c\'est…', 'irréel', ['inréel', 'iréel'], '<strong>in-</strong> devient <strong>ir-</strong> devant un r : <em>ir</em> + <em>réel</em> = <strong>irréel</strong>, deux r.'),
+  QX('Le contraire de <strong>mobile</strong>, c\'est…', 'immobile', ['inmobile', 'imobile'], '<strong>in-</strong> devient <strong>im-</strong> devant m, b, p : <em>im</em> + <em>mobile</em> = <strong>immobile</strong>, deux m.'),
+  QX('Le contraire de <strong>mangeable</strong>, c\'est…', 'immangeable', ['inmangeable', 'imangeable'], '<em>im</em> + <em>mangeable</em> = <strong>immangeable</strong>.'),
+  QX('Le contraire de <strong>prudent</strong>, c\'est…', 'imprudent', ['inprudent', 'déprudent'], 'Devant p : <strong>im-</strong>. <em>imprudent</em>, <em>impoli</em>, <em>impossible</em>.'),
+  QX('Le contraire de <strong>connu</strong>, c\'est…', 'inconnu', ['imconnu', 'inconu'], 'Devant c, <strong>in-</strong> ne change pas : <em>inconnu</em> (et un seul n à <em>connu</em> : deux n en tout).'),
+  QX('Le contraire de <strong>légal</strong>, c\'est…', 'illégal', ['inlégal', 'ilégal'], '<strong>il-</strong> + <em>légal</em> = <strong>illégal</strong>.', 1),
+  QX('Le contraire de <strong>régulier</strong>, c\'est…', 'irrégulier', ['inrégulier', 'irégulier'], '<strong>ir-</strong> + <em>régulier</em> = <strong>irrégulier</strong>.', 1),
+  QX('<strong>a</strong> + <strong>porter</strong> donne…', 'apporter', ['aporter', 'emporter'], 'Le préfixe latin <strong>ad-</strong> (« vers ») s\'est transformé devant p : <em>ad + porter</em> → <strong>apporter</strong>, avec deux p. Même chose pour <em>apprendre, applaudir</em>.'),
+  QX('<strong>a</strong> + <strong>courir</strong> donne…', 'accourir', ['acourir', 'encourir'], '<em>ad + courir</em> → <strong>accourir</strong> : le d s\'est changé en c, d\'où les deux c (comme <em>accompagner, accrocher</em>).'),
+  QX('<strong>a</strong> + <strong>tacher</strong> (fixer) donne…', 'attacher', ['atacher', 'ataché'], '<em>ad + tacher</em> → <strong>attacher</strong>, deux t (comme <em>attendre, attraper</em>).'),
+  QX('<strong>a</strong> + <strong>ranger</strong> donne…', 'arranger', ['aranger', 'arrenger'], '<em>ad + ranger</em> → <strong>arranger</strong>, deux r (comme <em>arriver, arrêter</em>).', 1),
+  QX('Mais <strong>a</strong> + <strong>grand</strong> donne…', 'agrandir', ['aggrandir', 'agrandire'], 'Attention : <strong>agrandir</strong> a été fabriqué en français, avec <em>a-</em> et non <em>ad-</em> : un seul g. Tandis qu\'<em>aggraver</em> vient du latin <em>aggravare</em>, avec deux g.', 1),
+  QX('Le nom formé sur <strong>admettre</strong>, c\'est…', 'admission', ['admition', 'admision'], 'Les verbes en <strong>-mettre</strong> donnent des noms en <strong>-mission</strong> : <em>admettre → admission, permettre → permission, émettre → émission</em>.'),
+  QX('Le nom formé sur <strong>permettre</strong>, c\'est…', 'permission', ['permition', 'permision'], '<em>permettre → permission</em>, avec <strong>ssion</strong>.'),
+  QX('Le nom formé sur <strong>inventer</strong>, c\'est…', 'invention', ['invension', 'inventtion'], 'Les verbes en <strong>-ter</strong> donnent souvent des noms en <strong>-tion</strong> : <em>inventer → invention, adopter → adoption</em>. Le t de la famille reste.'),
+  QX('Le nom formé sur <strong>discuter</strong>, c\'est…', 'discussion', ['discution', 'discusion'], 'Exception à retenir : <em>discuter → discussion</em>, avec <strong>ssion</strong>.', 1),
+  QX('Le nom formé sur <strong>beau</strong>, qui désigne la qualité, c\'est…', 'beauté', ['beautée', 'beautez'], 'Le suffixe <strong>-té</strong> forme des noms féminins qui se terminent par <strong>é</strong> sans e : <em>beauté, bonté, liberté</em> (sauf les noms de contenu : <em>une pelletée, une assiettée</em>).'),
+  QX('Le nom formé sur <strong>libre</strong>, c\'est…', 'liberté', ['libertée', 'librété'], 'Les noms en <strong>-té</strong> s\'écrivent sans e final : <em>liberté, fierté, santé</em>.'),
+  QX('L\'adverbe formé sur <strong>doux</strong>, c\'est…', 'doucement', ['doussement', 'doucemment'], 'On forme l\'adverbe sur le <strong>féminin</strong> de l\'adjectif : <em>douce</em> + <strong>-ment</strong> = <em>doucement</em>.'),
+  QX('L\'adverbe formé sur <strong>vrai</strong>, c\'est…', 'vraiment', ['vraiement', 'vrément'], 'Après une voyelle, on ajoute <strong>-ment</strong> au masculin : <em>vrai → vraiment, poli → poliment</em>.', 1),
+  QX('L\'adverbe formé sur <strong>lent</strong>, c\'est…', 'lentement', ['lentment', 'lentemment'], 'Sur le féminin <em>lente</em> + <strong>-ment</strong> : <em>lentement</em>.'),
+  QX('L\'appareil qui sert à arroser, c\'est un…', 'arrosoir', ['arrosoire', 'arroseur'], 'Les noms masculins en <strong>-oir</strong> (des objets) s\'écrivent sans e : <em>arrosoir, couloir, tiroir, miroir</em>. Exceptions : <em>un laboratoire, un répertoire</em>…', 1),
+  QX('La femme qui chante, c\'est une…', 'chanteuse', ['chanteure', 'chanteuze'], 'Le féminin de <strong>-eur</strong> est souvent <strong>-euse</strong> : <em>chanteur → chanteuse, danseur → danseuse</em>.'),
+  QX('Celui qui conduit, c\'est un…', 'conducteur', ['conduiseur', 'conducteure'], '<em>conduire</em> vient du latin <em>conducere</em> : <strong>conducteur</strong>, comme <em>conduction</em>. Le c latin réapparaît !', 1),
+];
+GEN.affixes = genBanque(B_AFFIXES, 'Les préfixes et les suffixes');
+
+/* --- Les mots venus du latin --- */
+const B_LATIN = [
+  QX('Le p muet de <strong>temps</strong> s\'entend dans…', 'temporaire', ['tempête', 'tentative'], 'Du latin <em>tempus</em> : <em>temps, temporaire, contemporain</em>.'),
+  QX('Le p muet de <strong>corps</strong> s\'entend dans…', 'corporel', ['corbeau', 'corne'], 'Du latin <em>corpus</em> : <em>corps, corporel, corpulent</em>.'),
+  QX('Le g muet de <strong>doigt</strong> s\'entend dans…', 'digital', ['doigté', 'dormir'], 'Du latin <em>digitus</em> : <em>doigt, digital</em> (une empreinte digitale).'),
+  QX('Le p muet de <strong>sept</strong> s\'entend dans…', 'septembre', ['semaine', 'serpent'], 'Du latin <em>septem</em> : <em>septembre</em> était le septième mois de l\'ancien calendrier romain.', 1),
+  QX('Le mot <strong>manuel</strong> (qui se fait avec les mains) vient du latin…', 'manus, la main', ['mens, l\'esprit', 'mare, la mer'], '<em>manus</em> : la main. D\'où <em>manuel, manier, manucure, manuscrit</em> (écrit à la main).'),
+  QX('Un <strong>aquarium</strong>, une <strong>aquarelle</strong> : <em>aqua</em> veut dire…', 'l\'eau', ['le ciel', 'la couleur'], '<em>aqua</em>, en latin, c\'est l\'eau : <em>aquarium, aquatique, aquarelle</em> (peinture à l\'eau).'),
+  QX('<strong>Pédale</strong>, <strong>piéton</strong>, <strong>pédestre</strong> viennent du latin <em>pes, pedis</em>, qui veut dire…', 'le pied', ['la pédale', 'le père'], '<em>pes, pedis</em> : le pied. Le pédalier, le piédestal, la randonnée pédestre…'),
+  QX('<strong>Scribe</strong>, <strong>inscription</strong>, <strong>manuscrit</strong> viennent du latin <em>scribere</em>, qui veut dire…', 'écrire', ['dessiner', 'crier'], '<em>scribere</em> : écrire. Le mot <em>écrire</em> lui-même en vient : le s latin est tombé, il reste <em>é</em>.', 1),
+  QX('<strong>Château</strong> vient du latin <em>castellum</em>. L\'accent circonflexe remplace…', 'le s de castellum', ['le l de castellum', 'rien'], '<em>castellum</em> → <em>chastel</em> → <strong>château</strong> : le s a disparu, l\'accent le rappelle. On le retrouve dans <em>châtelain</em>… et dans l\'anglais <em>castle</em> !'),
+  QX('Le s disparu de <strong>hôpital</strong> se retrouve dans…', 'hospitalier', ['hôpitaux', 'hôte'], 'Du latin <em>hospitalis</em> : <em>hôpital, hospitalier, hospitaliser</em>.'),
+  QX('Le s disparu de <strong>bête</strong> se retrouve dans…', 'bestiole', ['bêtise', 'betterave'], 'Du latin <em>bestia</em> : <em>bête, bestiole, bestial</em>.'),
+  QX('Le s disparu de <strong>tempête</strong> se retrouve dans…', 'tempétueux', ['temporaire', 'tempérer'], 'Autrefois <em>tempeste</em> : le s de l\'anglais <em>tempest</em> !', 1),
+  QX('<strong>Compter</strong> s\'écrit avec un p muet, comme…', 'comptable', ['comte', 'conte'], 'Du latin <em>computare</em> (qui a aussi donné l\'anglais <em>computer</em>) : <em>compter, comptable, compteur</em>.'),
+  QX('Le m muet de <strong>automne</strong> s\'entend dans…', 'automnal', ['automate', 'autobus'], 'Du latin <em>autumnus</em> : <em>automne, automnal</em>.', 1),
+  QX('Le h de <strong>homme</strong> vient du latin <em>homo</em>, comme dans…', 'humain', ['homard', 'hommage'], '<em>homo, hominis</em> : <em>homme, humain, humanité</em> (le h est resté partout).', 1),
+  QX('Les mots populaires et les mots savants : <em>caput</em> (la tête) a donné le mot populaire <strong>chef</strong> et le mot savant…', 'capitale', ['chapeau', 'cheval'], 'Le même mot latin a donné un mot <strong>populaire</strong>, qui a beaucoup changé (<em>chef</em>), et un mot <strong>savant</strong>, fabriqué plus tard et resté proche du latin (<em>capitale, capital</em>).', 1),
+  QX('Le mot savant formé sur le même mot latin que <strong>doigt</strong> (<em>digitus</em>), c\'est…', 'digital', ['doigté', 'dague'], '<em>doigt</em> est le mot populaire, <em>digital</em> le mot savant : il a gardé le g et le t du latin.', 1),
+  QX('Le mot savant formé sur le même mot latin que <strong>eau</strong> (<em>aqua</em>), c\'est…', 'aquatique', ['eaux', 'oiseau'], 'Le mot populaire <em>eau</em> a perdu toutes ses lettres latines ; le mot savant <em>aquatique</em> les a gardées.', 1),
+];
+GEN.latin = genBanque(B_LATIN, 'Les mots venus du latin');
+
+/* --- Les mots venus du grec --- */
+const B_GREC = [
+  QX('<strong>Géographie</strong> : <em>gê</em> (la terre) + <em>graphein</em>, qui veut dire…', 'écrire, dessiner', ['marcher', 'mesurer'], 'La géographie « écrit » (décrit) la Terre. <em>graph-</em> : orthographe, photographie, autographe.'),
+  QX('<strong>Téléphone</strong> : <em>tele</em> (loin) + <em>phônê</em>, qui veut dire…', 'la voix, le son', ['la lumière', 'la main'], 'Le téléphone porte la voix au loin. <em>phon-</em> : microphone, phonétique, saxophone.'),
+  QX('<strong>Photographie</strong> : <em>phôs, phôtos</em> veut dire…', 'la lumière', ['la peinture', 'le papier'], 'La photographie « écrit avec la lumière ».'),
+  QX('<strong>Chronomètre</strong> : <em>chronos</em> veut dire…', 'le temps', ['la course', 'le nombre'], 'Le chronomètre mesure (<em>metron</em>) le temps (<em>chronos</em>). Le <strong>ch</strong> se prononce [k], comme dans tous les mots grecs : <em>chronologie, chœur, orchestre</em>.'),
+  QX('<strong>Biologie</strong> : <em>bios</em> (la vie) + <em>logos</em>, qui veut dire…', 'la parole, l\'étude', ['la loi', 'le lieu'], 'La biologie est l\'étude de la vie. <em>-logie</em> : géologie, zoologie, astrologie.'),
+  QX('<strong>Hippopotame</strong> : <em>hippos</em> (le cheval) + <em>potamos</em>…', 'le fleuve', ['la bouche', 'la boue'], 'L\'hippopotame est le « cheval du fleuve ». Hippique, hippodrome : le cheval.'),
+  QX('<strong>Thermomètre</strong> : <em>thermos</em> veut dire…', 'chaud', ['froid', 'eau'], 'Le thermomètre mesure le chaud. Le <strong>th</strong> est une lettre grecque (θ, thêta) : <em>thermos, théâtre, thé</em>.'),
+  QX('<strong>Microscope</strong> : <em>mikros</em> (petit) + <em>skopein</em>, qui veut dire…', 'regarder', ['grossir', 'éclairer'], 'Le microscope sert à regarder les petites choses. <em>-scope</em> : télescope, périscope.'),
+  QX('<strong>Automobile</strong> : <em>autos</em> veut dire…', 'soi-même', ['la route', 'la roue'], 'L\'automobile se déplace par elle-même : <em>autos</em> (soi-même, en grec) + <em>mobilis</em> (latin, qui bouge). <em>Autoportrait, autographe</em>.', 1),
+  QX('Quelle lettre est une lettre grecque dans les mots <strong>cycle</strong>, <strong>rythme</strong>, <strong>lyre</strong> ?', 'le y', ['le c', 'le r'], 'Le <strong>y</strong> est l\'« i grec » : il remplace la lettre grecque υ (upsilon) dans les mots savants : <em>cycle, rythme, lyre, hypothèse</em>.', 1),
+  QX('Dans <strong>orchestre</strong>, <strong>chœur</strong>, <strong>chronologie</strong>, le <strong>ch</strong> se prononce…', '[k]', ['[ch]', '[s]'], 'Dans les mots venus du grec, <strong>ch</strong> se prononce [k] : c\'est la lettre χ (khi).', 1),
+  QX('Le mot <strong>rhume</strong> s\'écrit avec un h parce qu\'il vient du grec <em>rheuma</em>, qui veut dire…', 'écoulement', ['froid', 'nez'], 'Le rhume fait couler le nez. Le <strong>rh</strong> est grec : <em>rhinocéros</em> (<em>rhis</em>, le nez), <em>rhumatisme</em>.', 1),
+  QX('<strong>Orthographe</strong> : <em>orthos</em> veut dire…', 'droit, correct', ['rapide', 'beau'], 'L\'orthographe est l\'écriture correcte. On retrouve <em>orthos</em> dans <em>orthophoniste</em> (qui aide à bien parler) et <em>orthodontiste</em> (qui redresse les dents).'),
+  QX('Quel mot vient du grec ?', 'pharmacie', ['farine', 'fenêtre'], '<strong>ph</strong> trahit le grec : <em>pharmakon</em>, le remède. <em>Farine</em> et <em>fenêtre</em> viennent du latin, avec un f.'),
+  QX('Quel mot vient du grec ?', 'théâtre', ['tête', 'terre'], 'Le <strong>th</strong> trahit le grec : <em>theatron</em>, le lieu d\'où l\'on regarde.'),
+  QX('Quel mot vient du grec ?', 'dinosaure', ['dimanche', 'dîner'], '<em>deinos</em> (terrible) + <em>sauros</em> (lézard) : le « terrible lézard ».', 1),
+];
+GEN.grec = genBanque(B_GREC, 'Les mots venus du grec');
+
+/* --- Les consonnes doubles --- */
+const B_DOUBLES = [
+  QX('Quelle est la bonne écriture ?<br>J\'… mon chien.', 'appelle', ['apelle', 'appèle'], '<strong>appeler</strong> : deux p (préfixe <em>ad-</em>), et le l se double devant un e muet : <em>j\'appelle</em>.', 0, 'J\'appelle mon chien. Quelle est la bonne écriture ?'),
+  QX('Quelle est la bonne écriture ?<br>Nous allons … le bus.', 'attendre', ['atendre', 'attandre'], '<strong>attendre</strong> : deux t (<em>ad + tendre</em>).', 0, 'Nous allons attendre le bus. Quelle est la bonne écriture ?'),
+  QX('Quelle est la bonne écriture ?<br>Le train va …', 'arriver', ['ariver', 'arrivé'], '<strong>arriver</strong> : deux r (<em>ad + rive</em> : venir à la rive).', 0, 'Le train va arriver. Quelle est la bonne écriture ?'),
+  QX('Quelle est la bonne écriture ?<br>Il a eu un … de vélo.', 'accident', ['acident', 'accidant'], '<strong>accident</strong> : deux c (le premier se dit [k], le second [s]).', 0, 'Il a eu un accident de vélo. Quelle est la bonne écriture ?'),
+  QX('Quelle est la bonne écriture ?<br>C\'est une bonne …', 'occasion', ['ocasion', 'occassion'], '<strong>occasion</strong> : deux c, mais un seul s (qui se dit [z]).', 1, 'C\'est une bonne occasion. Quelle est la bonne écriture ?'),
+  QX('Quelle est la bonne écriture ?<br>Cet exercice est …', 'difficile', ['dificile', 'difficille'], '<strong>difficile</strong> : deux f (du latin <em>difficilis</em>), un seul l.', 0, 'Cet exercice est difficile. Quelle est la bonne écriture ?'),
+  QX('Quelle est la bonne écriture ?<br>Nos goûts sont …', 'différents', ['diférents', 'différants'], '<strong>différent</strong> : deux f, et <strong>-ent</strong> (comme <em>différence</em>).', 1, 'Nos goûts sont différents. Quelle est la bonne écriture ?'),
+  QX('Quelle est la bonne écriture ?<br>Il fait un gros …', 'effort', ['éffort', 'efort'], '<strong>effort</strong> : deux f, et pas d\'accent sur le e : on ne met jamais d\'accent sur un e placé devant une consonne double.', 0, 'Il fait un gros effort. Quelle est la bonne écriture ?'),
+  QX('Quelle est la bonne écriture ?<br>Le roi porte une …', 'couronne', ['courone', 'courrone'], '<strong>couronne</strong> : deux n.', 0, 'Le roi porte une couronne. Quelle est la bonne écriture ?'),
+  QX('Quelle est la bonne écriture ?<br>C\'est un grand …', 'honneur', ['honeur', 'honnheur'], '<strong>honneur</strong> : deux n. Mais attention, <em>honorer</em> et <em>honorable</em> n\'en ont qu\'un !', 1, 'C\'est un grand honneur. Quelle est la bonne écriture ?'),
+  QX('Quelle est la bonne écriture ?<br>Le chat va … la souris.', 'attraper', ['atraper', 'attrapper'], '<strong>attraper</strong> : deux t (<em>a + trappe</em>), un seul p.', 0, 'Le chat va attraper la souris. Quelle est la bonne écriture ?'),
+  QX('Quelle est la bonne écriture ?<br>Les spectateurs …', 'applaudissent', ['aplaudissent', 'applodissent'], '<strong>applaudir</strong> : deux p (<em>ad + plaudere</em>).', 1, 'Les spectateurs applaudissent. Quelle est la bonne écriture ?'),
+  QX('Quelle est la bonne écriture ?<br>Une grosse …', 'carotte', ['carrotte', 'carote'], '<strong>carotte</strong> : un seul r, deux t.', 0, 'Une grosse carotte. Quelle est la bonne écriture ?'),
+  QX('Quelle est la bonne écriture ?<br>Un … de bois.', 'chariot', ['charriot', 'charrio'], '<strong>chariot</strong> : un seul r… alors que <em>charrette</em> en a deux ! (Depuis 1990, on peut aussi écrire <em>charriot</em>.)', 1, 'Un chariot de bois. Quelle est la bonne écriture ?'),
+  QX('Devant une consonne double (ll, tt, ss…), le e…', 'ne prend pas d\'accent', ['prend un accent aigu', 'prend un accent grave'], 'On écrit <em>terre, belle, effort, dessin</em> : jamais d\'accent sur le e devant une consonne double.', 1),
+  QX('Pourquoi <strong>apporter</strong>, <strong>attendre</strong>, <strong>arriver</strong> ont-ils une consonne double ?', 'à cause du préfixe latin ad-', ['par hasard', 'parce que ce sont des verbes'], 'Le <strong>d</strong> du préfixe <em>ad-</em> s\'est transformé en la consonne suivante : <em>ad-porter → apporter</em>.', 1),
+];
+GEN.doubles = genBanque(B_DOUBLES, 'Les consonnes doubles');
+
+/* --- Les homophones lexicaux du CM --- */
+const B_HOMOLEX2 = [
+  HOMO('Grand-père me raconte un … de fées.', 'conte', ['compte', 'comte'], 'Le <strong>conte</strong> qu\'on raconte (<em>conter, conteur</em>).'),
+  HOMO('Le banquier vérifie mon … en banque.', 'compte', ['conte', 'comte'], 'Le <strong>compte</strong> : on compte (<em>comptable</em>, du latin <em>computare</em>).'),
+  HOMO('Le … et la comtesse habitent le château.', 'comte', ['conte', 'compte'], 'Le <strong>comte</strong> : un titre de noblesse (féminin : <em>comtesse</em>).', 1),
+  HOMO('Ma … m\'a offert un livre.', 'tante', ['tente'], 'La <strong>tante</strong>, la sœur de mon père ou de ma mère.'),
+  HOMO('Nous dormons sous la …', 'tente', ['tante'], 'La <strong>tente</strong> du camping (on la <em>tend</em>).'),
+  HOMO('Je te l\'ai dit cent …', 'fois', ['foi', 'foie'], 'Une <strong>fois</strong>, deux fois : le nombre de fois.'),
+  HOMO('Le … est un organe du corps.', 'foie', ['fois', 'foi'], 'Le <strong>foie</strong> : l\'organe.', 1),
+  HOMO('Il a perdu la … en ses amis.', 'foi', ['fois', 'foie'], 'La <strong>foi</strong> : la confiance, la croyance (<em>fidèle</em>).', 1),
+  HOMO('Les élèves jouent dans la …', 'cour', ['cours', 'court'], 'La <strong>cour</strong> de récréation.'),
+  HOMO('Le maître fait son … de français.', 'cours', ['cour', 'court'], 'Le <strong>cours</strong> : la leçon (et le cours d\'eau).'),
+  HOMO('Son pantalon est trop …', 'court', ['cour', 'cours'], '<strong>court</strong>, le contraire de long : le t s\'entend dans <em>courte</em>.'),
+  HOMO('Le … chargé de glands se dresse au milieu du pré.', 'chêne', ['chaîne'], 'Le <strong>chêne</strong>, l\'arbre.'),
+  HOMO('Le vélo a perdu sa …', 'chaîne', ['chêne'], 'La <strong>chaîne</strong> du vélo (on peut aussi écrire <em>chaine</em> depuis 1990).'),
+  HOMO('Le cuisinier prépare un bon …', 'plat', ['plas', 'pla'], 'Le <strong>plat</strong> : le t s\'entend dans <em>plateau, aplatir</em>.'),
+  HOMO('Pour la soupe, j\'ai acheté des petits …', 'pois', ['poids', 'poix'], 'Les petits <strong>pois</strong>, le légume.', 1),
+  HOMO('Le … de ce sac est de deux kilos.', 'poids', ['pois', 'poix'], 'Le <strong>poids</strong> : le d a été ajouté au Moyen Âge, parce qu\'on croyait (à tort) que le mot venait du latin <em>pondus</em>.', 1),
+  HOMO('Les arbres fleurissent au mois de …', 'mai', ['mais', 'mets'], 'Le mois de <strong>mai</strong>.'),
+  HOMO('La tarte aux fraises est mon … préféré.', 'mets', ['mai', 'mais'], 'Un <strong>mets</strong> : un plat (on le <em>met</em> sur la table).', 1),
+  HOMO('Il a fait un beau … pour la fête des mères.', 'dessin', ['dessein'], 'Le <strong>dessin</strong> qu\'on dessine.'),
+  HOMO('Le loup avait le … de manger la chèvre.', 'dessein', ['dessin'], 'Un <strong>dessein</strong> : un projet, une intention (vieilli).', 1),
+  HOMO('Le chat boit du … dans son bol.', 'lait', ['laid', 'lai'], 'Le <strong>lait</strong> (<em>laitier</em>).'),
+  HOMO('Ce crapaud n\'est pas beau, il est …', 'laid', ['lait', 'lai'], '<strong>laid</strong>, le contraire de beau : le d s\'entend dans <em>laide, laideur</em>.'),
+];
+GEN.homolex2 = genBanque(B_HOMOLEX2, 'Les homophones lexicaux');
+/* ============================================================
+   CM1 – CM2 · LES MOTS À RETENIR (dictée de mots)
+   [mot, phrase (~ = le mot), explication, difficile ?, autres graphies acceptées]
+   ============================================================ */
+const MOTS_CM = [
+  /* les mots invariables */
+  ['cependant', 'Il pleut ; ~, nous sortons.', '<strong>cependant</strong> = <em>ce</em> + <em>pendant</em>, en un seul mot.'],
+  ['pourtant', 'Il a travaillé, ~ il a échoué.', '<strong>pourtant</strong> = <em>pour</em> + <em>tant</em>, avec un t final.'],
+  ['d\'abord', '~, lis la consigne.', '<strong>d\'abord</strong> : une apostrophe, et un d muet comme dans <em>bord</em>.'],
+  ['ensuite', 'Lis, ~ réponds.', '<strong>ensuite</strong> : <em>en</em> + <em>suite</em>.'],
+  ['lorsque', '~ il fait beau, je vais au parc.', '<strong>lorsque</strong> = <em>lors</em> + <em>que</em>, en un seul mot (<em>lorsqu\'il</em> devant une voyelle).'],
+  ['puisque', 'Reste ici, ~ tu es malade.', '<strong>puisque</strong> = <em>puis</em> + <em>que</em>, en un seul mot.'],
+  ['tandis que', 'Il lit ~ je dessine.', '<strong>tandis que</strong> : deux mots, et un s muet à <em>tandis</em>.', 1],
+  ['quelquefois', 'Je vais ~ au cinéma.', '<strong>quelquefois</strong> = <em>quelque</em> + <em>fois</em>, en un seul mot.', 1],
+  ['parfois', '~, il neige en avril.', '<strong>parfois</strong> = <em>par</em> + <em>fois</em>.'],
+  ['autrefois', '~, les enfants écrivaient à la plume.', '<strong>autrefois</strong> = <em>autre</em> + <em>fois</em>.'],
+  ['aussitôt', 'Il est parti ~.', '<strong>aussitôt</strong> = <em>aussi</em> + <em>tôt</em>, avec l\'accent de <em>tôt</em>.', 1],
+  ['plutôt', 'Je préfère ~ les pommes.', '<strong>plutôt</strong> = <em>plus</em> + <em>tôt</em> (le s est tombé) : accent circonflexe, comme <em>tôt</em>.', 1],
+  ['désormais', '~, tu rangeras ta chambre.', '<strong>désormais</strong> : <em>dès</em> + <em>or</em> + <em>mais</em> (à partir de maintenant).', 1],
+  ['malgré', 'Il sort ~ la pluie.', '<strong>malgré</strong> = <em>mal</em> + <em>gré</em> (contre son gré).'],
+  ['parmi', 'Il est ~ les meilleurs.', '<strong>parmi</strong> : pas de s à la fin.'],
+  ['environ', 'Il y a ~ cent élèves.', '<strong>environ</strong> : <em>en</em> + <em>viron</em> (autour : <em>les environs</em>).'],
+  ['partout', 'Il y a des feuilles ~.', '<strong>partout</strong> = <em>par</em> + <em>tout</em>.'],
+  ['volontiers', 'Je viendrai ~.', '<strong>volontiers</strong> : un s final, toujours.', 1],
+  ['néanmoins', 'C\'est difficile ; ~, j\'y arriverai.', '<strong>néanmoins</strong> : <em>né</em> + <em>an</em> + <em>moins</em>. Une des rares exceptions : n devant m !', 1],
+  ['davantage', 'Il faut travailler ~.', '<strong>davantage</strong> = <em>d\'avantage</em> soudé, en un seul mot.', 1],
+  ['quelquefois', 'J\'oublie ~ mon cahier.', '<strong>quelquefois</strong> : en un seul mot.', 1],
+  /* les consonnes doubles */
+  ['appeler', 'Il faut ~ le médecin.', '<strong>appeler</strong> : deux p (préfixe latin <em>ad-</em>), un seul l à l\'infinitif.'],
+  ['apprendre', 'J\'aime ~ ma leçon.', '<strong>apprendre</strong> : deux p, comme <em>apporter</em>.'],
+  ['attention', 'Fais ~ en traversant !', '<strong>attention</strong> : deux t au début (<em>ad + tendre</em>), <strong>tion</strong> à la fin.'],
+  ['arrêter', 'Il faut ~ de bavarder.', '<strong>arrêter</strong> : deux r, et un accent circonflexe.', 1],
+  ['accrocher', 'Je vais ~ mon manteau.', '<strong>accrocher</strong> : deux c (<em>a + croc</em>).'],
+  ['accident', 'Il y a eu un ~ sur la route.', '<strong>accident</strong> : deux c.'],
+  ['occasion', 'J\'ai acheté un vélo d\'~.', '<strong>occasion</strong> : deux c, un seul s.', 1],
+  ['difficile', 'Ce problème est ~.', '<strong>difficile</strong> : deux f, un seul l.'],
+  ['effort', 'Il fait un ~.', '<strong>effort</strong> : deux f, pas d\'accent.'],
+  ['terrible', 'Un orage ~ a éclaté.', '<strong>terrible</strong> : deux r (comme <em>terreur</em>).'],
+  ['personne', 'Une ~ attend devant la porte.', '<strong>personne</strong> : deux n.'],
+  ['honneur', 'C\'est un ~ de vous recevoir.', '<strong>honneur</strong> : deux n, mais <em>honorer</em> n\'en a qu\'un.', 1],
+  ['couronne', 'La reine porte une ~.', '<strong>couronne</strong> : deux n.'],
+  ['nourrir', 'Il faut ~ les poules.', '<strong>nourrir</strong> : deux r. Mais <em>courir</em> n\'en a qu\'un !', 1],
+  ['courir', 'J\'aime ~ dans le parc.', '<strong>courir</strong> : un seul r au milieu… mais deux au futur : <em>je courrai</em>.', 1],
+  ['commencer', 'Le film va ~.', '<strong>commencer</strong> : deux m.'],
+  ['comment', '~ t\'appelles-tu ?', '<strong>comment</strong> : deux m, un t muet.'],
+  ['immense', 'La mer est ~.', '<strong>immense</strong> : <em>im</em> + <em>mense</em> (latin <em>mensus</em>, mesuré) : ce qu\'on ne peut pas mesurer.', 1],
+  /* les mots qui gardent l'histoire */
+  ['sculpteur', 'Le ~ taille la pierre.', '<strong>sculpteur</strong> : un p muet, du latin <em>sculpere</em>.', 1],
+  ['compter', 'J\'apprends à ~ jusqu\'à mille.', '<strong>compter</strong> : un p muet (latin <em>computare</em>, comme <em>comptable</em>).'],
+  ['respect', 'Le ~ des autres est important.', '<strong>respect</strong> : <em>ct</em> muets à la fin, qu\'on entend dans <em>respecter</em>.', 1],
+  ['fusil', 'Le chasseur porte un ~.', '<strong>fusil</strong> : un l muet à la fin.', 1],
+  ['outil', 'Le marteau est un ~.', '<strong>outil</strong> : un l muet (on l\'entend dans <em>outillage</em>).', 1],
+  ['géographie', 'J\'aime la ~.', '<strong>géographie</strong> : <em>gê</em> (terre) + <em>graphein</em> (écrire) : ph grec.'],
+  ['téléphone', 'Le ~ sonne.', '<strong>téléphone</strong> : <em>tele</em> (loin) + <em>phônê</em> (voix).'],
+  ['théâtre', 'Nous allons au ~.', '<strong>théâtre</strong> : <strong>th</strong> grec, et un accent circonflexe.', 1],
+  ['rythme', 'Danse en suivant le ~.', '<strong>rythme</strong> : un y et deux h (grec <em>rhuthmos</em>) !', 1],
+  ['orchestre', 'L\'~ joue une symphonie.', '<strong>orchestre</strong> : <strong>ch</strong> se dit [k], comme dans les mots grecs.', 1],
+  ['chorale', 'Je chante dans une ~.', '<strong>chorale</strong> : <strong>ch</strong> se dit [k] (grec <em>khoros</em>, comme <em>chœur</em>).', 1],
+  ['hippopotame', 'L\'~ se baigne dans le fleuve.', '<strong>hippopotame</strong> : deux p, puis un seul (<em>hippos</em> + <em>potamos</em>).', 1],
+  ['bibliothèque', 'J\'emprunte un livre à la ~.', '<strong>bibliothèque</strong> : <em>biblion</em> (livre) + <em>thêkê</em> (coffre) : th grec.', 1],
+  ['ennemi', 'Le chat est l\'~ de la souris.', '<strong>ennemi</strong> : deux n (latin <em>in + amicus</em>, « pas ami »), et le e se dit [è].', 1],
+  ['femme', 'Cette ~ est médecin.', '<strong>femme</strong> : deux m, et le e se prononce [a].'],
+  ['solennel', 'C\'est un moment ~.', '<strong>solennel</strong> : deux n, deux l, et le e se dit [a] : un piège célèbre !', 1],
+  ['monsieur', 'Bonjour, ~ le maire.', '<strong>monsieur</strong> : on dit « messieu » mais on écrit <em>mon-sieur</em>.'],
+  ['oignon', 'Je pleure en épluchant un ~.', '<strong>oignon</strong> : on dit [o], mais on écrit <strong>oi</strong>. Depuis 1990, on peut aussi écrire <em>ognon</em>.', 1, ['ognon']],
+  ['second', 'Il est arrivé ~.', '<strong>second</strong> : on dit [g] mais on écrit c (latin <em>secundus</em>).', 1],
+  ['août', 'Nous partons en vacances en ~.', '<strong>août</strong> : on dit [ou] ou [out], mais on écrit <strong>aoû</strong> (latin <em>augustus</em>). Depuis 1990, on peut écrire <em>aout</em>.', 1, ['aout']],
+  ['aujourd\'hui', 'Quelle date sommes-nous ~ ?', '<strong>aujourd\'hui</strong> : apostrophe et h.'],
+  ['dixième', 'Il est arrivé ~.', '<strong>dixième</strong> : le x de <em>dix</em> se prononce [z].', 1],
+];
+const B_MOTSCM = fabriqueMots(MOTS_CM.filter((x, k, L) => L.findIndex((y) => y[0] === x[0]) === k));
+GEN.motscm = genBanque(B_MOTSCM, 'Les mots à retenir (CM)');
+/* ============================================================
+   CM1 – CM2 · ORTHOGRAPHE GRAMMATICALE
+   ============================================================ */
+
+/* --- Les homophones grammaticaux du CM --- */
+const B_HOMO2 = [
+  PH('Veux-tu du thé … du café ?', 'ou', ['où'], '<strong>ou</strong> = <em>ou bien</em> (un choix).'),
+  PH('… habites-tu ?', 'Où', ['Ou'], '<strong>où</strong>, avec un accent, indique le lieu (ou le moment) : on ne peut pas dire « ou bien ».'),
+  PH('La maison … je suis né est en Bretagne.', 'où', ['ou'], '<strong>où</strong> : le lieu.'),
+  PH('Pose ton sac …, sur la chaise.', 'là', ['la', 'l\'a'], '<strong>là</strong>, avec un accent : le lieu (on peut dire « ici »).'),
+  PH('Mon frère prend … route du retour.', 'la', ['là', 'l\'a'], '<strong>la</strong>, devant un nom : on peut dire « une route ».'),
+  PH('Sa trottinette ? Il … oubliée au parc.', 'l\'a', ['la', 'là'], '<strong>l\'a</strong> : on peut dire « il <em>l\'avait</em> oubliée ».', 1),
+  PH('J\'ai … de temps.', 'peu', ['peut', 'peux'], '<strong>peu</strong> : le contraire de <em>beaucoup</em>.'),
+  PH('Il … venir demain.', 'peut', ['peu', 'peux'], '<strong>peut</strong> : verbe pouvoir (il pouvait).'),
+  PH('Tu … m\'aider ?', 'peux', ['peut', 'peu'], 'Avec <em>tu</em>, verbe pouvoir : <strong>peux</strong>, avec un x.'),
+  PH('Les enfants ont rangé … chambre.', 'leur', ['leurs'], 'Chacun a une seule chambre : <strong>leur</strong> chambre (au singulier).', 1),
+  PH('Les oiseaux nourrissent … petits.', 'leurs', ['leur'], 'Plusieurs petits : <strong>leurs</strong>, avec un s (déterminant pluriel).'),
+  PH('J\'ai parlé à mes parents : je … ai tout raconté.', 'leur', ['leurs'], 'Devant un verbe, <strong>leur</strong> est un pronom (= à eux) : il ne prend <strong>jamais</strong> de s.', 1),
+  PH('Je n\'aime … le froid … la pluie.', 'ni', ['n\'y'], '<strong>ni</strong> : « ni ceci, ni cela ».', 1),
+  PH('Ce jardin ? Je … vais jamais.', 'n\'y', ['ni'], '<strong>n\'y</strong> = <em>ne</em> + <em>y</em> (là-bas) : je n\'y vais pas.', 1),
+  PH('Ta sœur ? Je crois … est partie.', 'qu\'elle', ['quelle', 'quel'], '<strong>qu\'elle</strong> : on peut dire « qu\'<em>il</em> est parti ».', 1),
+  PH('… belle journée !', 'Quelle', ['Qu\'elle', 'Quel'], '<strong>quelle</strong>, devant un nom féminin (une journée).'),
+  PH('Il est parti … dire au revoir.', 'sans', ['s\'en'], '<strong>sans</strong>, le contraire d\'<em>avec</em>.'),
+  PH('Le chat a vu la souris, il … approche.', 's\'en', ['sans'], '<strong>s\'en</strong> = <em>se</em> + <em>en</em> (il s\'approche d\'elle) : on peut dire « je <em>m\'en</em> approche ».', 1),
+  PH('J\'ai rangé … affaires.', 'mes', ['mais', 'met'], '<strong>mes</strong> : les miennes.'),
+  PH('Il fait beau, … il fait froid.', 'mais', ['mes', 'met'], '<strong>mais</strong> : une opposition.'),
+  PH('Il … la table.', 'met', ['mes', 'mais'], '<strong>met</strong> : verbe mettre (il mettait).'),
+  PH('On … mangé des crêpes.', 'a', ['à', 'as'], '<strong>On a</strong> : verbe avoir (on avait). Avec <em>on</em>, le verbe est au singulier.'),
+  PH('Ils … partis tôt.', 'sont', ['son'], '<strong>sont</strong> : ils <em>étaient</em> partis.'),
+  PH('Mes amis … gagné.', 'ont', ['on'], '<strong>ont</strong> : mes amis <em>avaient</em> gagné.'),
+];
+GEN.homo2 = genBanque(B_HOMO2, 'Les homophones grammaticaux');
+
+/* --- Règle 1 : é/er/ez/imparfait --- */
+const B_R1CM = [
+  PH('Il commence à …', 'pleuvoir', ['pleuvé', 'pleuvait'], 'Après <em>à</em>, l\'infinitif : on peut dire « commence à <em>vendre</em> ». (Ici, un verbe en -oir.)'),
+  PH('Hier, je … une histoire quand le téléphone a sonné.', 'lisais', ['lisé', 'liser'], 'Une action qui dure dans le passé, à l\'imparfait : on entend [è], <strong>-ais</strong>.'),
+  PH('Nous avons … les vitres.', 'lavé', ['laver', 'lavez'], '« Nous avons <em>vendu</em> » : <strong>é</strong>.'),
+  PH('Vous … trop vite.', 'parlez', ['parler', 'parlé'], 'Avec <em>vous</em> : <strong>-ez</strong>.'),
+  PH('Je vous entends …', 'chanter', ['chanté', 'chantez'], '« Je vous entends <em>vendre</em> » : <strong>er</strong>.'),
+  PH('… la porte, s\'il vous plaît !', 'Fermez', ['Fermer', 'Fermé'], 'Un ordre donné à <em>vous</em> : <strong>-ez</strong> (impératif).'),
+  PH('Elle était … dans un roman.', 'plongée', ['plonger', 'plongeait'], '« Elle était <em>vendue</em> » : participe passé, accordé avec <em>elle</em> : <strong>plongée</strong>.', 1),
+  PH('Autrefois, les enfants … à l\'école à pied.', 'allaient', ['allé', 'aller'], 'Une habitude dans le passé, à l\'imparfait : <strong>-aient</strong>.', 1),
+  PH('Il faut … avant de traverser.', 'regarder', ['regardé', 'regardez'], '« Il faut <em>vendre</em> » : <strong>er</strong>.'),
+  PH('Le chien … quand le facteur est arrivé.', 'aboyait', ['aboyé', 'aboyer'], 'À l\'imparfait (il aboyait, « il vendait ») : <strong>-ait</strong>.', 1),
+  PH('Les feuilles … tombent en automne.', 'séchées', ['sécher', 'séchez'], '« Les feuilles <em>vendues</em> » : participe passé employé comme adjectif, accordé : <strong>séchées</strong>.', 1),
+  PH('J\'ai envie de …', 'danser', ['dansé', 'dansais'], '« J\'ai envie de <em>vendre</em> » : <strong>er</strong>.'),
+  PH('Tu as … ton goûter ?', 'mangé', ['manger', 'mangeais'], '« Tu as <em>vendu</em> » : <strong>é</strong>.'),
+  PH('Pendant que tu …, je rangeais.', 'dormais', ['dormé', 'dormir'], 'À l\'imparfait, avec <em>tu</em> : <strong>-ais</strong>.', 1),
+  PH('Nous allons … ensemble.', 'travailler', ['travaillé', 'travaillez'], '« Nous allons <em>vendre</em> » : <strong>er</strong>.'),
+  PH('Ce gâteau a été … par mamie.', 'préparé', ['préparer', 'préparait'], '« A été <em>vendu</em> » : <strong>é</strong>.', 1),
+  PH('Sans …, il a pris mon stylo.', 'demander', ['demandé', 'demandait'], 'Après <em>sans</em> : l\'infinitif (« sans <em>vendre</em> »).', 1),
+  PH('Je l\'ai entendu …', 'crier', ['crié', 'criait'], '« Je l\'ai entendu <em>vendre</em> » : <strong>er</strong>.', 1),
+];
+GEN.r1cm = genBanque(B_R1CM, 'Règle 1 : é/er/ez/imparfait');
+
+/* --- Règle 2 : l'accord sujet/verbe --- */
+const B_R2CM = [
+  PH('Ce sont mes parents qui … le repas.', 'préparent', ['prépare', 'prépares'], 'Le sujet de <em>préparer</em> est <em>qui</em>, mis pour <em>mes parents</em> : <strong>préparent</strong>.', 1),
+  PH('C\'est moi qui … la vaisselle.', 'fais', ['fait', 'font'], '<em>qui</em> est mis pour <em>moi</em> : je fais → <strong>c\'est moi qui fais</strong>.', 1),
+  PH('Mes cousins, je les … souvent.', 'vois', ['voient', 'voit'], 'Le sujet est <em>je</em> (pas <em>les</em>, qui est un pronom complément) : <strong>je les vois</strong>.', 1),
+  PH('Les bonbons, il les … tous.', 'mange', ['mangent', 'manges'], 'Le sujet est <em>il</em> : <strong>il les mange</strong>. Le pronom <em>les</em> fait écran : attention !', 1),
+  PH('Au loin … les cloches du village.', 'sonnent', ['sonne', 'sonnes'], 'Qui sonne ? <em>les cloches</em> : sujet placé après le verbe.', 1),
+  PH('Le chien des voisins … toute la nuit.', 'aboie', ['aboient', 'aboies'], 'Qui aboie ? <em>le chien</em> (pas les voisins) : <strong>aboie</strong>.'),
+  PH('Les chiens de mon voisin … toute la nuit.', 'aboient', ['aboie', 'aboit'], 'Qui aboie ? <em>les chiens</em> : <strong>aboient</strong>.'),
+  PH('Tout le monde … content.', 'est', ['sont', 'es'], '<em>Tout le monde</em> est un sujet au singulier : <strong>est</strong>.', 1),
+  PH('La foule des supporteurs … de joie.', 'crie', ['crient', 'cries'], 'Le noyau du sujet est <em>la foule</em>, au singulier : <strong>crie</strong>.', 1),
+  PH('Toi et ta sœur, vous … très gentils.', 'êtes', ['sont', 'est'], '<em>Toi et ta sœur</em> = vous : <strong>vous êtes</strong>.', 1),
+  PH('Demain, nous …', 'partirons', ['partiront', 'partirez'], 'Avec <em>nous</em>, au futur : <strong>-ons</strong>.'),
+  PH('Hier, les élèves … un exposé.', 'présentèrent', ['présenta', 'présentât'], 'Avec un sujet pluriel, au passé simple : <strong>-èrent</strong>.', 1),
+  PH('Mon frère et moi … au foot.', 'jouons', ['jouent', 'joue'], '<em>Mon frère et moi</em> = nous : <strong>jouons</strong>.'),
+  PH('Vous … vos devoirs.', 'faites', ['faisez', 'fait'], 'Verbe faire avec <em>vous</em> : <strong>vous faites</strong> (pas « faisez » !).', 1),
+  PH('Je … ce que tu penses.', 'sais', ['sait', 'sai'], 'Verbe savoir avec <em>je</em> : <strong>je sais</strong>.'),
+  PH('Il … beau aujourd\'hui.', 'fait', ['fais', 'font'], '<strong>il fait</strong>.'),
+  PH('Les fleurs que tu m\'as offertes … bon.', 'sentent', ['sent', 'sens'], 'Qui sent bon ? <em>les fleurs</em> : <strong>sentent</strong>.', 1),
+  PH('Ni Paul ni Lina ne … venir.', 'peuvent', ['peut', 'peux'], 'Deux sujets : <strong>peuvent</strong>.', 1),
+];
+GEN.r2cm = genBanque(B_R2CM, 'Règle 2 : accord sujet/verbe');
+
+/* --- Règle 3 : l'accord adjectif/nom --- */
+const B_R3CM = [
+  PH('Les rues, toutes … , étaient désertes.', 'mouillées', ['mouillé', 'mouillés'], 'Qu\'est-ce qui est mouillé ? <em>les rues</em> : féminin pluriel, <strong>mouillées</strong>, même loin du nom.'),
+  PH('Cette histoire est vraiment …', 'amusante', ['amusant', 'amusantes'], 'Avec le verbe être, l\'adjectif (attribut) s\'accorde avec le sujet : <em>cette histoire</em>, <strong>amusante</strong>.'),
+  PH('Mes deux sœurs sont …', 'grandes', ['grande', 'grands'], 'Attribut du sujet <em>mes sœurs</em> : <strong>grandes</strong>.'),
+  PH('Il a les yeux et les cheveux …', 'noirs', ['noir', 'noires'], 'Un nom masculin (yeux) et un nom masculin (cheveux) : masculin pluriel, <strong>noirs</strong>.', 1),
+  PH('Une jupe et un pull …', 'blancs', ['blanches', 'blanc'], 'Un nom féminin et un nom masculin : on accorde au <strong>masculin pluriel</strong>, <strong>blancs</strong>.', 1),
+  PH('les … saisons', 'quatre', ['quatres', 'quatrent'], 'Les adjectifs numéraux sont invariables : <strong>quatre</strong>, jamais de s.'),
+  PH('des robes vert …', 'clair', ['claires', 'clairs'], 'Les adjectifs de couleur composés sont invariables : <strong>vert clair</strong>.', 1),
+  PH('des chaussures …', 'marron', ['marrons', 'marronnes'], 'Les couleurs qui viennent d\'un nom (un marron, une orange) restent invariables : <strong>des chaussures marron</strong>. Exceptions : rose, mauve, fauve.', 1),
+  PH('des jupes …', 'roses', ['rose', 'rosent'], '<em>rose</em> fait exception : il s\'accorde, <strong>roses</strong>.', 1),
+  PH('La neige est tombée, … et légère.', 'fraîche', ['frais', 'fraîches'], '<em>frais</em> devient <strong>fraîche</strong> au féminin.', 1),
+  PH('des journaux …', 'locaux', ['locals', 'local'], '<em>local</em> fait <strong>locaux</strong> au masculin pluriel (comme <em>journal → journaux</em>).', 1),
+  PH('des vœux … pour la nouvelle année', 'sincères', ['sincère', 'sincèrent'], '<em>des vœux</em> : pluriel, <strong>sincères</strong>.'),
+  PH('Les lionnes … dorment au soleil.', 'repues', ['repus', 'repue'], '<em>Les lionnes</em> : féminin pluriel, <strong>repues</strong>.', 1),
+  PH('Les … bateaux du port', 'vieux', ['vieils', 'vieus'], '<strong>vieux</strong> (mais : un <em>vieil</em> arbre, devant une voyelle).', 1),
+  PH('une … nouvelle', 'mauvaise', ['mauvais', 'mauvaises'], '<em>une nouvelle</em> : féminin singulier, <strong>mauvaise</strong>.'),
+  PH('des pommes …', 'mûres', ['mûrs', 'mûre'], '<em>des pommes</em> : féminin pluriel, <strong>mûres</strong>.'),
+];
+GEN.r3cm = genBanque(B_R3CM, 'Règle 3 : accord adjectif/nom');
+
+/* --- Règle 4 : se/ce --- */
+const B_R4CM = [
+  PH('Il … lave les mains.', 'se', ['ce'], 'Devant un verbe pronominal (se laver) : <strong>se</strong>, on peut dire « je <em>me</em> lave ».'),
+  PH('… chien est gentil.', 'Ce', ['Se'], 'Devant un nom : <strong>ce</strong> (déterminant démonstratif).'),
+  PH('… qui me plaît, c\'est la mer.', 'Ce', ['Se'], 'Devant <em>qui</em>, <em>que</em>, <em>dont</em> : <strong>ce</strong> (ce qui, ce que…).'),
+  PH('Les enfants … disputent.', 'se', ['ce'], '<em>se disputer</em> : <strong>se</strong> (ils se disputent, nous nous disputons).'),
+  PH('Dis-moi … que tu veux.', 'ce', ['se'], '<strong>ce que</strong> : ce devant que.'),
+  PH('… matin, il pleut.', 'Ce', ['Se'], 'Devant le nom <em>matin</em> : <strong>ce</strong>.'),
+  PH('Elle … souvient de ses vacances.', 'se', ['ce'], '<em>se souvenir</em> : <strong>se</strong> (je <em>me</em> souviens).'),
+  PH('… sera difficile.', 'Ce', ['Se'], 'Devant le verbe être : <strong>ce</strong> (c\'est, ce sera, ce fut).', 1),
+  PH('Voici … dont je t\'ai parlé.', 'ce', ['se'], '<strong>ce dont</strong>.', 1),
+  PH('Le soleil … couche derrière la colline.', 'se', ['ce'], '<em>se coucher</em> : <strong>se</strong>.'),
+  PH('Ils … sont trompés de chemin.', 'se', ['ce'], '<em>se tromper</em> : <strong>se</strong> (nous nous sommes trompés).', 1),
+  PH('… à quoi je pense, c\'est aux vacances.', 'Ce', ['Se'], '<strong>ce à quoi</strong>.', 1),
+];
+GEN.r4cm = genBanque(B_R4CM, 'Règle 4 : se/ce');
+
+/* --- Règle 5 : ses/ces, c'est/s'est --- */
+const B_R5CM = [
+  PH('Il a rangé … livres.', 'ses', ['ces', 'c\'est'], 'Les livres à lui : <strong>ses</strong>.'),
+  PH('Regarde … montagnes !', 'ces', ['ses', 's\'est'], 'Je montre : <strong>ces</strong>.'),
+  PH('… mon meilleur ami.', 'C\'est', ['S\'est', 'Ces'], '<strong>c\'est</strong> = <em>cela est</em> (on peut dire « c\'était »).'),
+  PH('Elle … levée tôt.', 's\'est', ['c\'est', 'ses'], '<strong>s\'est</strong> : verbe pronominal se lever (je <em>me</em> suis levée).'),
+  PH('… à toi de jouer.', 'C\'est', ['S\'est', 'Ses'], '<strong>c\'est</strong> : « cela est à toi ».'),
+  PH('Le chat … caché sous le lit.', 's\'est', ['c\'est', 'ces'], '<strong>s\'est</strong> caché : se cacher (je <em>me</em> suis caché).'),
+  PH('Mamie a appelé … petits-enfants.', 'ses', ['ces', 's\'est'], 'Les petits-enfants de mamie : <strong>ses</strong>.'),
+  PH('Tous … arbres ont été plantés hier.', 'ces', ['ses', 'c\'est'], '<strong>ces</strong> arbres-là.', 1),
+  PH('Il … blessé en tombant.', 's\'est', ['c\'est', 'ses'], '<strong>s\'est</strong> blessé : se blesser.'),
+  PH('… vraiment trop bon !', 'C\'est', ['S\'est', 'Ses'], '<strong>c\'est</strong> = cela est.'),
+  PH('Paul et … parents sont partis.', 'ses', ['ces', 'c\'est'], 'Les parents de Paul : <strong>ses</strong>.'),
+  PH('… dans … moments-là qu\'on voit ses vrais amis.', 'C\'est', ['S\'est', 'Ses'], 'Le premier mot manquant : <strong>c\'est</strong> (le second : <em>ces</em> moments-là).', 1),
+];
+GEN.r5cm = genBanque(B_R5CM, 'Règle 5 : ses/ces');
+
+/* --- Règle 7 : ai/ais --- */
+const B_R7CM = [
+  PH('Demain, je … au cinéma.', 'irai', ['irais'], 'Une action sûre dans l\'avenir : le <strong>futur</strong>, <strong>-ai</strong> (on dit [é]). Truc : remplace par <em>nous</em> : « nous irons » (futur).'),
+  PH('Si j\'avais le temps, j\'… au cinéma.', 'irais', ['irai'], 'Une condition (si…) : le <strong>conditionnel</strong>, <strong>-ais</strong> (on dit [è]). « Nous irions ».'),
+  PH('Je … te voir, si tu veux bien.', 'voudrais', ['voudrai'], 'Une demande polie : le <strong>conditionnel</strong>, <strong>-ais</strong> (« nous voudrions »).'),
+  PH('L\'année prochaine, je … en CM2.', 'serai', ['serais'], 'Une certitude dans l\'avenir : le futur, <strong>-ai</strong> (« nous serons »).'),
+  PH('Je t\'… si j\'avais une voiture.', 'emmènerais', ['emmènerai'], 'Avec <em>si j\'avais</em> : conditionnel, <strong>-ais</strong> (« nous emmènerions »).'),
+  PH('Quand je serai grand, je … pompier.', 'deviendrai', ['deviendrais'], 'Futur (« nous deviendrons ») : <strong>-ai</strong>.'),
+  PH('Je … bien une glace !', 'mangerais', ['mangerai'], 'Un souhait : conditionnel, <strong>-ais</strong> (« nous mangerions bien »).', 1),
+  PH('Je te promets que je … sage.', 'serai', ['serais'], 'Une promesse pour l\'avenir : futur, <strong>-ai</strong>.', 1),
+  PH('Hier, je … un bruit étrange et je sortis.', 'entendis', ['entendais'], 'Une action brève du premier plan, au passé simple (« nous entendîmes »). Au 1er groupe, le passé simple fait <strong>-ai</strong> : je chantai.', 1),
+  PH('Hier soir, je … tranquillement quand l\'orage éclata.', 'lisais', ['lis', 'lus'], 'L\'action qui dure en arrière-plan : l\'<strong>imparfait</strong>, <strong>-ais</strong> (« nous lisions »).', 1),
+  PH('Ce matin-là, je … la porte et je vis le loup.', 'fermai', ['fermais'], 'Une action brève : passé simple du 1er groupe, <strong>-ai</strong> (« nous fermâmes »).', 1),
+  PH('Chaque été, je … chez ma grand-mère.', 'passais', ['passai'], 'Une habitude dans le passé : imparfait, <strong>-ais</strong> (« nous passions »).', 1),
+];
+GEN.r7cm = genBanque(B_R7CM, 'Règle 7 : ai/ais');
+
+/* --- Règles 8 et 9 au CM : l'orthographe et l'accord du participe passé --- */
+const B_R9CM = [
+  PH('Les filles sont …', 'parties', ['parti', 'partis'], 'Avec <strong>être</strong>, le participe passé s\'accorde avec le sujet : <em>les filles</em>, <strong>parties</strong>.'),
+  PH('Ma tante est … hier.', 'arrivée', ['arrivé', 'arriver'], 'Avec <strong>être</strong> : accord avec <em>ma tante</em>, <strong>arrivée</strong>.'),
+  PH('Les garçons sont … au cinéma.', 'allés', ['allé', 'aller'], 'Avec <strong>être</strong> : <em>les garçons</em>, <strong>allés</strong>.'),
+  PH('Elles ont … une chanson.', 'chanté', ['chantées', 'chantés'], 'Avec <strong>avoir</strong>, le participe passé ne s\'accorde pas avec le sujet : <strong>chanté</strong>.'),
+  PH('Ma sœur a … ses devoirs.', 'fini', ['finie', 'finis'], 'Avec <strong>avoir</strong> : pas d\'accord avec le sujet, <strong>fini</strong>.'),
+  PH('La tarte ? Je l\'ai …', 'mangée', ['mangé', 'manger'], 'Avec <strong>avoir</strong>, le participe s\'accorde avec le COD s\'il est placé <strong>avant</strong> : <em>l\'</em> (la tarte) est avant, <strong>mangée</strong>.', 1),
+  PH('Les fleurs que j\'ai … sont fanées.', 'cueillies', ['cueilli', 'cueillis'], 'COD <em>que</em> (mis pour <em>les fleurs</em>) placé avant : <strong>cueillies</strong>.', 1),
+  PH('Il a … son vélo.', 'repeint', ['repeind', 'repein'], 'Règle 8 : on met au féminin pour entendre la dernière lettre : <em>une porte repeinte</em> → <strong>repeint</strong>, avec un t.', 1),
+  PH('Tu as … ta leçon ?', 'appris', ['apprit', 'appri'], 'Règle 8 : <em>une leçon apprise</em> → <strong>appris</strong>, avec un s.'),
+  PH('Il a … la vérité.', 'dit', ['dis', 'di'], 'Règle 8 : <em>une chose dite</em> → <strong>dit</strong>, avec un t.'),
+  PH('Nous avons … le gâteau.', 'pris', ['prit', 'prie'], 'Règle 8 : <em>une chose prise</em> → <strong>pris</strong>, avec un s.'),
+  PH('Ils ont … la porte.', 'ouvert', ['ouvers', 'ouver'], 'Règle 8 : <em>une porte ouverte</em> → <strong>ouvert</strong>.', 1),
+  PH('Hier, il … ses affaires et partit.', 'prit', ['pris', 'prie'], 'Règle 8 : pas d\'auxiliaire, ce n\'est pas un participe : c\'est le verbe au passé simple, <strong>il prit</strong> (accord sujet/verbe).', 1),
+  PH('Les enfants se sont …', 'amusés', ['amusé', 'amuser'], 'Avec <strong>être</strong> (verbe pronominal) : ici, accord avec le sujet, <strong>amusés</strong>.', 1),
+];
+GEN.r9cm = genBanque(B_R9CM, 'Règles 8 et 9 : le participe passé');
+/* ============================================================
    LES TEXTES À CORRIGER (comme les textes de Steinbeck de Stéphane, mais d'après des œuvres du domaine public)
    [[forme fautive|bonne forme|code de la règle]] : la faute glissée dans le texte, sa correction (étiquette verte)
    et la règle qu'elle enfreint (étiquette rouge, voir REGLES).
@@ -1238,6 +1648,18 @@ const TEXTES_CORRIGE = {
       texte: `Un corbeau [[et|est|H]] perché sur un arbre. Dans son bec, il tient un fromage très [[odorante|odorant|R3]]. Un renard [[passes|passe|R2]] par là. L'odeur du fromage lui [[donnes|donne|R2]] faim, et il voudrait bien le [[mangé|manger|R1]]. Alors il dit au corbeau : « Bonjour, monsieur du Corbeau ! Que vous êtes joli ! Vos plumes [[son|sont|H]] magnifiques. Si votre chant ressemble à vos [[belle|belles|R3]] plumes, vous êtes le roi de la forêt ! » Le corbeau, tout fier, ouvre le bec pour chanter, et laisse tomber le fromage. Le renard l'attrape et s'en va en léchant [[ces|ses|R5]] babines. Le corbeau [[à|a|H]] compris la leçon. Il a [[jurer|juré|R1]], mais un peu tard, qu'on ne l'y prendrait plus.` },
   ],
 };
+
+/* CM1 – CM2 : quinze fautes par texte */
+TEXTES_CORRIGE.cm = [
+  { titre: 'Le pari de Phileas Fogg', source: 'd\'après Jules Verne, <em>Le Tour du monde en quatre-vingts jours</em> (1872)',
+    texte: `En 1872, à Londres, vivait un gentleman très [[ponctuelle|ponctuel|R3]] nommé Phileas Fogg. Chaque jour, il [[ce|se|R4]] levait à huit heures, déjeunait à son club et jouait aux cartes avec [[ces|ses|R5]] amis. Un soir, ceux-ci [[discutait|discutaient|R2]] d'un vol commis à la Banque d'Angleterre. « Le voleur [[à|a|H]] fui à l'étranger, dit l'un d'eux. La Terre est si grande qu'on ne le [[retrouveras|retrouvera|R2]] jamais. — Elle n'est plus si grande, répondit Fogg. On peut en faire le tour en quatre-vingts jours. » Ses amis éclatèrent de rire : « [[S'est|C'est|R5]] impossible ! » Mais Fogg tint bon : « Je [[partirais|partirai|R7]] ce soir même. » Il rentra chez lui et prévint son nouveau domestique, Passepartout, qui rêvait d'une vie [[calmes|calme|R3]]. Une heure plus tard, les deux hommes étaient déjà [[installé|installés|R9]] dans le train. Passepartout portait un sac [[remplit|rempli|R8]] de billets de banque. Il fallait [[traversé|traverser|R1]] la France, l'Italie, puis la mer jusqu'en Égypte. Fogg restait calme : il savait [[ou|où|H]] il allait. Mais derrière eux, un policier, l'inspecteur Fix, les [[suivaient|suivait|R2]] en secret. Il [[pensé|pensait|R1]] que Fogg était le voleur de la banque !` },
+  { titre: 'Rémi et Vitalis', source: 'd\'après Hector Malot, <em>Sans famille</em> (1878)',
+    texte: `Rémi [[à|a|H]] huit ans quand il apprend que mère Barberin n'est pas sa vraie mère. Son mari, de retour de Paris, [[décides|décide|R2]] de le vendre à un vieux musicien, Vitalis. Vitalis voyage avec trois chiens et un singe : Capi, Zerbino, Dolce et Joli-Cœur. Ces animaux [[savant|savants|R3]] font des tours sur les places des villages. Rémi doit [[quitté|quitter|R1]] la maison où il a grandi. Il [[ce|se|R4]] retourne une dernière fois pour regarder le village. Ses yeux [[son|sont|H]] pleins de larmes. Sur la route, Vitalis lui apprend à lire. « Un jour, je [[saurais|saurai|R7]] lire aussi bien que vous », promet Rémi. Capi, le plus intelligent des chiens, [[deviens|devient|R2]] vite son meilleur ami. Le soir, les voyageurs dorment dans des granges [[glacés|glacées|R3]]. Une nuit d'hiver, Zerbino et Dolce sont [[parti|partis|R9]] dans la forêt, et les loups les ont [[dévoré|dévorés|R9]]. Rémi pleure longtemps [[ces|ses|R5]] compagnons. Joli-Cœur tombe malade et Vitalis essaie de le [[soigné|soigner|R1]], mais le petit singe, qui [[tremblaient|tremblait|R2]] de froid, meurt quelques jours plus tard. Il ne reste plus que Capi, Vitalis et Rémi, [[seul|seuls|R3]] sur les routes.` },
+  { titre: 'Mowgli', source: 'd\'après Rudyard Kipling, <em>Le Livre de la jungle</em> (1894)',
+    texte: `Un soir, dans les collines de Seeonee, Père Loup [[ce|se|R4]] réveille. Tabaqui, le chacal, vient lui dire que Shere Khan, le tigre, [[chassent|chasse|R2]] près de là. Soudain, un petit d'homme tout nu, qui sait à peine [[marché|marcher|R1]], entre dans la caverne. Il n'a pas peur des loups : il [[ce|se|R4]] blottit contre les louveteaux. Mère Louve le regarde avec tendresse : « Il est si petit et si [[courageuse|courageux|R3]] ! » Shere Khan arrive et réclame l'enfant : « [[S'est|C'est|R5]] ma proie ! » Mère Louve refuse : « Il [[vivras|vivra|R2]] avec nous ! » On l'appelle Mowgli, la grenouille, parce qu'il n'a pas de poils. Baloo, l'ours brun, lui [[apprends|apprend|R2]] la loi de la jungle, et Bagheera, la panthère [[noir|noire|R3]], le protège. Les années passent. Mowgli et ses frères loups [[son|sont|H]] devenus inséparables. Mais Shere Khan n'a pas [[oublier|oublié|R1]] le petit d'homme. « Un jour, je [[mangerais|mangerai|R7]] cet enfant », répète-t-il. Mowgli, lui, [[à|a|H]] appris à se servir de la Fleur Rouge, le feu. Le jour où les loups qui l'avaient [[accueillis|accueilli|R9]] veulent le chasser, il brandit une branche [[enflammé|enflammée|R3]].` },
+  { titre: 'Le secret de maître Cornille', source: 'd\'après Alphonse Daudet, <em>Lettres de mon moulin</em> (1869)',
+    texte: `Autrefois, le pays [[été|était|R1]] rempli de moulins à vent. De partout, les paysans [[apportait|apportaient|R2]] leur blé aux meuniers. Mais un jour, des Parisiens ont [[installer|installé|R1]] une minoterie à vapeur, et les moulins se sont [[arrêté|arrêtés|R9]] les uns après les autres. Seul celui de maître Cornille [[continuaient|continuait|R2]] de tourner. « [[S'est|C'est|R5]] mon secret », disait le vieux meunier, qui [[ce|se|R4]] méfiait de tout le monde. Un jour, Vivette, sa petite-fille, et son amoureux [[son|sont|H]] montés au moulin. Ils [[on|ont|H]] trouvé la porte fermée et sont [[entré|entrés|R9]] par la fenêtre. Dans le moulin, il n'y avait pas un grain de blé : seulement des sacs [[remplit|remplis|R8]] de plâtre. Le pauvre homme faisait tourner [[ces|ses|R5]] ailes à vide pour sauver l'honneur du moulin. Le soir même, chacun [[apportaient|apportait|R2]] son blé chez maître Cornille. En voyant arriver les ânes [[chargé|chargés|R3]] de sacs, le vieux meunier se mit à pleurer de joie : « Je [[travaillerais|travaillerai|R7]] jusqu'à ma mort ! »` },
+];
 /* ============================================================
    LES QUIZ DE COURS : 12 questions tirées d'une banque fixe
    (définitions et règles à savoir par cœur). Toujours les mêmes questions qui reviennent.
@@ -1291,6 +1713,54 @@ const QUIZ = {
   ],
 };
 const NOTION_QUIZ = { 'ce-lexique': 'Cours CE : l\'orthographe des mots', 'ce-regles': 'Cours CE : les règles' };
+
+Object.assign(QUIZ, {
+  'cm-lexique': [
+    { q: 'Le préfixe <strong>in-</strong> (qui veut dire « pas ») devient <strong>il-</strong> devant…', r: 'l', f: ['m', 'r'], e: '<em>il</em> + <em>lisible</em> = <strong>illisible</strong>, <em>illégal</em>.' },
+    { q: 'Le préfixe <strong>in-</strong> devient <strong>ir-</strong> devant…', r: 'r', f: ['l', 'p'], e: '<em>ir</em> + <em>réel</em> = <strong>irréel</strong>, <em>irrégulier</em>.' },
+    { q: 'Le préfixe <strong>in-</strong> devient <strong>im-</strong> devant…', r: 'm, b, p', f: ['l', 'r'], e: '<em>immobile, imbuvable, impossible</em>.' },
+    { q: 'Dans <strong>apporter</strong>, <strong>attendre</strong>, <strong>accourir</strong>, la consonne double vient…', r: 'du préfixe latin ad-, qui s\'est transformé', f: ['d\'une erreur ancienne', 'de l\'anglais'], e: '<em>ad + porter → apporter</em> : le d s\'est changé en p.' },
+    { q: 'Les noms formés sur les verbes en <strong>-mettre</strong> se terminent par…', r: '-mission', f: ['-mition', '-mision'], e: '<em>permettre → permission, admettre → admission</em>.' },
+    { q: 'Les noms féminins en <strong>-té</strong> (beauté, liberté)…', r: 'n\'ont pas de e final', f: ['ont toujours un e final', 'prennent un s'], e: '<em>la beauté, la santé, la liberté</em> : pas de e (sauf les noms de contenu : <em>une pelletée</em>).' },
+    { q: 'Pour former l\'adverbe de <strong>doux</strong>, on part…', r: 'du féminin : douce + ment', f: ['du masculin : doux + ment', 'du pluriel'], e: '<strong>doucement</strong>, comme <em>lentement, heureusement</em>.' },
+    { q: 'Un mot <strong>populaire</strong>, c\'est un mot…', r: 'qui vient du latin et qui a beaucoup changé avec le temps', f: ['que tout le monde aime', 'inventé récemment'], e: '<em>caput → chef</em> : le mot a évolué dans la bouche des gens pendant des siècles.' },
+    { q: 'Un mot <strong>savant</strong>, c\'est un mot…', r: 'fabriqué plus tard par des savants, resté proche du latin ou du grec', f: ['très long', 'que seuls les savants connaissent'], e: '<em>caput → capital</em> : fabriqué à partir du latin, il a gardé sa forme.' },
+    { q: 'Le mot latin <em>tempus</em> explique le p muet de…', r: 'temps', f: ['tant', 'tante'], e: '<em>temps, temporaire, contemporain</em>.' },
+    { q: 'Le mot latin <em>digitus</em> explique le g muet de…', r: 'doigt', f: ['doit', 'droit'], e: '<em>doigt, digital</em>.' },
+    { q: 'Le mot grec <em>graphein</em> veut dire…', r: 'écrire', f: ['grandir', 'parler'], e: '<em>orthographe, géographie, photographie, autographe</em>.' },
+    { q: 'Le mot grec <em>phônê</em> veut dire…', r: 'la voix, le son', f: ['la lumière', 'le téléphone'], e: '<em>téléphone, microphone, phonétique</em>.' },
+    { q: 'Dans les mots venus du grec, <strong>ch</strong> se prononce souvent…', r: '[k]', f: ['[ch]', '[s]'], e: '<em>orchestre, chorale, chronomètre, écho</em>.' },
+    { q: 'Le <strong>y</strong> des mots savants (cycle, rythme) remplace…', r: 'une lettre grecque, l\'upsilon', f: ['deux i', 'un j'], e: 'Le y est l\'« i grec ».' },
+    { q: 'Devant une consonne double, le <strong>e</strong>…', r: 'ne prend jamais d\'accent', f: ['prend un accent aigu', 'prend un accent grave'], e: '<em>terre, effort, dessin, belle</em>.' },
+    { q: 'Les noms masculins en <strong>-oir</strong> (arrosoir, tiroir)…', r: 'n\'ont en général pas de e final', f: ['ont toujours un e final', 'prennent un t'], e: '<em>un couloir, un miroir, un tiroir</em> (exceptions : <em>un laboratoire, un répertoire, un auditoire</em>).' },
+    { q: '<strong>Conte</strong>, <strong>compte</strong>, <strong>comte</strong> sont…', r: 'des homophones', f: ['des synonymes', 'des mots de la même famille'], e: 'Ils se prononcent pareil : <em>conter</em> une histoire, <em>compter</em> des billes, le <em>comte</em> et la comtesse.' },
+  ],
+  'cm-regles': [
+    { q: '<strong>Où</strong> (avec un accent) indique…', r: 'le lieu ou le moment', f: ['un choix', 'une opposition'], e: '<em>Où vas-tu ?</em> — <strong>ou</strong> sans accent = <em>ou bien</em>.' },
+    { q: '<strong>Là</strong> (avec un accent) veut dire…', r: 'ici, à cet endroit', f: ['le, la', 'il l\'avait'], e: '<em>Pose-le là</em>. <strong>l\'a</strong> = l\'avait ; <strong>la</strong> = devant un nom.' },
+    { q: '<strong>Leur</strong> devant un verbe (je leur parle)…', r: 'ne prend jamais de s', f: ['prend un s au pluriel', 'prend un x'], e: 'C\'est un pronom (= à eux) : <em>je leur donne</em>.' },
+    { q: 'On écrit <strong>peut</strong> quand on peut dire…', r: 'pouvait', f: ['beaucoup', 'il'], e: '<em>Il peut venir → il pouvait venir</em>. <strong>peu</strong> = le contraire de beaucoup.' },
+    { q: 'Règle 1 : on entend [è] à la fin d\'un verbe à l\'imparfait. Il s\'écrit…', r: '-ais, -ait ou -aient', f: ['-é', '-er'], e: '<em>je chantais, il chantait, ils chantaient</em>.' },
+    { q: 'Règle 1 : après <strong>à</strong>, <strong>de</strong>, <strong>pour</strong>, <strong>sans</strong>, le verbe est…', r: 'à l\'infinitif', f: ['au participe passé', 'à l\'imparfait'], e: '<em>sans demander, pour jouer, envie de danser</em>.' },
+    { q: 'Règle 2 : dans « Les chiens de mon voisin aboient », le sujet est…', r: 'les chiens', f: ['mon voisin', 'aboient'], e: 'On demande : « qui est-ce qui aboie ? » : <em>les chiens</em>.' },
+    { q: 'Règle 2 : dans « Mes cousins, je les vois », le verbe s\'accorde avec…', r: 'je', f: ['les', 'mes cousins'], e: '<em>les</em> est un pronom complément qui fait écran : le sujet est <em>je</em>.' },
+    { q: 'Règle 2 : dans « C\'est moi qui fais la vaisselle », <em>qui</em> est mis pour…', r: 'moi', f: ['la vaisselle', 'c\''], e: '<em>qui</em> reprend <em>moi</em> : moi, je fais → c\'est moi qui fais.' },
+    { q: 'Règle 3 : l\'adjectif attribut (après être) s\'accorde avec…', r: 'le sujet', f: ['le verbe', 'rien'], e: '<em>Mes sœurs sont grandes</em>.' },
+    { q: 'Règle 3 : les adjectifs numéraux (deux, quatre…) sont…', r: 'invariables', f: ['toujours au pluriel', 'variables'], e: '<em>les quatre saisons</em> (sauf vingt et cent dans certains cas).' },
+    { q: 'Règle 3 : un nom féminin et un nom masculin ensemble : l\'adjectif se met…', r: 'au masculin pluriel', f: ['au féminin pluriel', 'au singulier'], e: '<em>une jupe et un pull blancs</em>.' },
+    { q: 'Règle 4 : on écrit <strong>se</strong>…', r: 'devant un verbe pronominal', f: ['devant un nom', 'devant qui, que, dont'], e: '<em>il se lave</em> (je <em>me</em> lave).' },
+    { q: 'Règle 4 : on écrit <strong>ce</strong>…', r: 'devant un nom, devant être, ou devant qui, que, quoi, dont', f: ['devant un verbe pronominal', 'jamais'], e: '<em>ce chien, c\'est, ce qui, ce que</em>.' },
+    { q: 'Règle 5 : on écrit <strong>c\'est</strong> quand on peut dire…', r: 'cela est', f: ['il s\'est', 'les siens'], e: '<em>C\'est mon ami = cela est mon ami</em>.' },
+    { q: 'Règle 5 : on écrit <strong>s\'est</strong>…', r: 'devant un participe, avec un verbe pronominal', f: ['devant un nom', 'quand on montre'], e: '<em>Il s\'est levé</em> (je <em>me</em> suis levé).' },
+    { q: 'Règle 7 : <strong>je chanterai</strong> (avec -ai) est au…', r: 'futur', f: ['conditionnel', 'imparfait'], e: 'On entend [é]. Truc : avec <em>nous</em> → <em>nous chanterons</em>.' },
+    { q: 'Règle 7 : <strong>je chanterais</strong> (avec -ais) est au…', r: 'conditionnel', f: ['futur', 'passé simple'], e: 'On entend [è]. Truc : avec <em>nous</em> → <em>nous chanterions</em>.' },
+    { q: 'Règle 8 : pour trouver la dernière lettre d\'un participe passé, on le met…', r: 'au féminin', f: ['au pluriel', 'à l\'infinitif'], e: '<em>une leçon apprise → appris</em> ; <em>une chose dite → dit</em>.' },
+    { q: 'Règle 9 : avec <strong>être</strong>, le participe passé s\'accorde avec…', r: 'le sujet', f: ['le COD', 'rien'], e: '<em>Les filles sont parties</em>.' },
+    { q: 'Règle 9 : avec <strong>avoir</strong>, le participe passé…', r: 'ne s\'accorde pas avec le sujet', f: ['s\'accorde avec le sujet', 's\'accorde toujours'], e: '<em>Elles ont chanté</em>. Il s\'accorde seulement avec le COD placé avant : <em>la tarte, je l\'ai mangée</em>.' },
+  ],
+});
+Object.assign(NOTION_QUIZ, { 'cm-lexique': 'Cours CM : l\'orthographe des mots', 'cm-regles': 'Cours CM : les règles' });
+
 function questionsQuiz(cle, n) {
   return shuffle(QUIZ[cle]).slice(0, n).map((x) => {
     const base = { enonce: `<span class="mm-cours">Question de cours</span>${x.q.replace(/…/, '<span class="mm-trou">…</span>')}`, voix: x.v || x.q.replace(/…/g, ''), explication: x.e, notion: NOTION_QUIZ[cle], court: x.q.replace(/<[^>]+>/g, '') };

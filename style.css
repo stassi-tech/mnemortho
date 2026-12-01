@@ -1,5 +1,5 @@
 /* ============================================================
-   MNEMOGRAM — feuille de style
+   MNEMORTHO v3 — feuille de style
    Reprend l'interface de Mnemart (ambiance de base « Salon Renoir » : beige / bronze),
    bandeau fixe en haut, mosaïque floutée à l'accueil, grille de jeu en deux colonnes.
    ============================================================ */
@@ -1027,3 +1027,16 @@ body[data-ambiance] .home-mode-button .desc { color:inherit; opacity:.85; }
 .co-mode .artwork-column { flex:1.6; }
 @media (max-width:640px) { .co-regles { grid-template-columns:1fr; } .co-texte { line-height:2.4; } }
 .co-mode #nat-sentence { padding-bottom:46px; text-align:left; }
+/* v3 : deux parties seulement : deux boutons de même taille, côte à côte */
+.home-parties { grid-template-columns:1fr 1fr; }
+.home-parties .home-partie { height:100%; }
+@media (max-width:640px) { .home-parties { grid-template-columns:1fr; } }
+/* v3 : même après le choix d'une partie, les deux boutons gardent la même taille, côte à côte ;
+   la partie choisie est seulement entourée d'or et un peu plus foncée */
+#home-parties.choisie { grid-template-columns:1fr 1fr; }
+#home-parties.choisie .home-partie,
+#home-parties.choisie .home-partie.on { grid-column:auto; order:0; min-height:0; padding:16px 10px; }
+#home-parties.choisie .home-partie .label,
+#home-parties.choisie .home-partie.on .label { font-size:1.15rem; }
+#home-parties.choisie .home-partie.on { opacity:1; }
+@media (max-width:640px) { #home-parties.choisie { grid-template-columns:1fr 1fr; } #home-parties.choisie .home-partie .label, #home-parties.choisie .home-partie.on .label { font-size:.95rem; } }
