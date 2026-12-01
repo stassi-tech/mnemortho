@@ -1,4 +1,4 @@
-/* MNEMORTHO v3 — app.js (assemblé) */
+/* MNEMORTHO v5 — app.js (assemblé) */
 /* ============================================================
    MNEMORTHO — programme de l'application
    L'orthographe à travers la mémoire, du CE1 à la 3e.
@@ -16,8 +16,11 @@
    v2 : les images de la mosaïque sont trouvées aussi dans un dossier « mosaïque » (avec tréma), comme sur GitHub.
    v3 : les deux boutons de l'accueil ont la même taille ; tout le CM1 – CM2 : préfixes et suffixes, mots latins et grecs,
         consonnes doubles, homophones lexicaux, dictée de mots ; homophones ou/où, la/là…, règles 1, 2, 3, 4, 5, 7, 8 et 9 ;
-        quatre textes à corriger de quinze fautes (Verne, Malot, Kipling, Daudet) ; bilans et quiz de cours. */
-const APP_VERSION = 'v3';
+        quatre textes à corriger de quinze fautes (Verne, Malot, Kipling, Daudet) ; bilans et quiz de cours.
+   v4 : règle 1 du CM : la phrase avec « pleuvoir » enlevée, « lisais » et « dormais » remplacés par des verbes en -er
+        (regardais, jouais) ; les fiches complétées pour le CM.
+   v5 : une trentaine de questions dans chaque exercice du CE et du CM (au lieu de 12 à 25 pour certains). */
+const APP_VERSION = 'v5';
 
 const $ = (id) => document.getElementById(id);
 const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -967,6 +970,7 @@ const B_SONS = [
 GEN.sons = genBanque(B_SONS, 'Un son, plusieurs écritures');
 
 /* --- Le h, le ph et l'accent circonflexe : la mémoire des mots --- */
+const HIS = (ph, r, f, e, n) => ({ q: 'Quelle est la bonne écriture ?<br>' + ph, r, f, e, n, v: ph.replace('…', r) + ' Quelle est la bonne écriture ?' });
 const B_HISTOIRE = [
   { q: 'Quelle est la bonne écriture ?<br>Il est huit …', r: 'heures', f: ['eures', 'heurres'], e: '<strong>heure</strong> vient du latin <em>hora</em>, comme <em>horloge</em> et <em>horaire</em> : le h est resté.', v: 'Il est huit heures. Quelle est la bonne écriture du mot heures ?' },
   { q: 'Quelle est la bonne écriture ?<br>Un … et une femme.', r: 'homme', f: ['omme', 'home'], e: '<strong>homme</strong> vient du latin <em>homo</em> : le h est resté, et il y a deux m.', v: 'Un homme et une femme. Quelle est la bonne écriture du mot homme ?' },
@@ -992,6 +996,13 @@ const B_HISTOIRE = [
   { q: 'Quelle est la bonne écriture ?<br>Robinson vit sur une …', r: 'île', f: ['ile', 'hîle'], e: '<strong>île</strong> vient du latin <em>insula</em> : le s disparu, on le retrouve dans <em>insulaire</em> (on peut aussi écrire <em>ile</em> depuis la réforme de 1990).', n: 1, v: 'Robinson vit sur une île. Quelle est la bonne écriture du mot île ?' },
   { q: 'L\'accent circonflexe de <strong>forêt</strong> remplace…', r: 'un s disparu', f: ['un e disparu', 'rien du tout'], e: 'Autrefois on écrivait <em>forest</em> : le s s\'est effacé, l\'accent est resté. On le retrouve dans <em>forestier</em>.', n: 1 },
   { q: 'Le <strong>ph</strong> de <em>photo</em> ou d\'<em>éléphant</em> montre que le mot vient…', r: 'du grec', f: ['de l\'anglais', 'du latin'], e: 'Les mots écrits avec <strong>ph</strong> viennent du <strong>grec</strong> : photo, éléphant, dauphin, alphabet.', n: 1 },
+  /* v5 : ajouts pour arriver à une trentaine de questions */
+  HIS("Le cadran de l'… marque midi.", "horloge", ["orloge", "horloje"], "<strong>horloge</strong>, comme <em>heure</em> : du latin <em>hora</em>, le h est resté.", 0),
+  HIS("Le … éclaire les bateaux la nuit.", "phare", ["fare", "phard"], "<strong>phare</strong> vient du grec <em>Pharos</em>, l'île du grand phare d'Alexandrie : ph comme dans <em>photo</em>.", 0),
+  HIS("Écris une … dans ton cahier.", "phrase", ["frase", "phraze"], "<strong>phrase</strong> vient du grec <em>phrasis</em> : ph.", 0),
+  HIS("J'ai mis de l'… dans la salade.", "huile", ["uile", "huil"], "Le h de <strong>huile</strong> a été ajouté au Moyen Âge pour qu'on ne lise pas « vile » : on écrivait u et v de la même façon.", 1),
+  HIS("Nous dormons à l'… .", "hôtel", ["hotel", "ôtel"], "<strong>hôtel</strong> s'écrivait autrefois <em>hostel</em> : l'accent remplace le s, qu'on retrouve dans <em>hospitalité</em>. Et le h vient du latin <em>hospes</em>.", 1),
+  HIS("Le bateau longe la … .", "côte", ["cote", "caute"], "<strong>côte</strong> vient du latin <em>costa</em> : le s disparu se retrouve dans <em>accoster</em> (aborder la côte).", 1),
 ];
 GEN.histoire = genBanque(B_HISTOIRE, 'Le h, le ph et l\'accent circonflexe');
 
@@ -1022,6 +1033,13 @@ const B_HOMOLEX = [
   HOMO('Le raisin sert à faire du …', 'vin', ['vingt', 'vain'], 'Le <strong>vin</strong> (le <em>vignoble</em>).', 1),
   HOMO('Dix et dix font …', 'vingt', ['vin', 'vain'], '<strong>vingt</strong> (20) : le g et le t se retrouvent dans <em>vingtaine</em>.', 1),
   HOMO('Le chien remue sa …', 'queue', ['queu', 'que'], 'La <strong>queue</strong> du chien : <strong>ueue</strong>, un mot à bien retenir !', 1),
+  /* v5 : ajouts pour arriver à une trentaine de questions */
+  HOMO("Le … de confiture est vide.", "pot", ["peau", "pau"], "Le <strong>pot</strong> : le t s'entend dans <em>potier</em>, celui qui fait les pots.", 0),
+  HOMO("La … du serpent est toute lisse.", "peau", ["pot", "pau"], "La <strong>peau</strong>, avec eau.", 0),
+  HOMO("L'oiseau construit son … dans l'arbre.", "nid", ["ni", "nie"], "Le <strong>nid</strong> : le d s'entend dans <em>nidifier</em> (faire son nid).", 1),
+  HOMO("Le … est un gros poisson de mer.", "thon", ["ton", "tond"], "Le <strong>thon</strong>, le poisson, avec th. <em>ton</em> : ton livre ; <em>tond</em> : il tond la pelouse.", 1),
+  HOMO("Je fais un … en soufflant les bougies.", "vœu", ["veux", "veut"], "Le <strong>vœu</strong>, avec œ (des vœux). <em>veux, veut</em> : le verbe vouloir.", 1),
+  HOMO("La … de la récréation dure quinze minutes.", "pause", ["pose"], "La <strong>pause</strong> = un arrêt. <em>pose</em> : il pose son sac.", 1),
 ];
 GEN.homolex = genBanque(B_HOMOLEX, 'Les mots qui se prononcent pareil');
 /* ============================================================
@@ -1188,6 +1206,13 @@ const B_R1CE = [
   PH('Ne laisse pas … le lait !', 'déborder', ['débordé'], '« Ne laisse pas <em>vendre</em> » : <strong>er</strong>.', 1),
   PH('J\'ai fini de … mes devoirs.', 'recopier', ['recopié'], '« J\'ai fini de <em>vendre</em> » : <strong>er</strong>.', 1),
   PH('Vous … les mains avant de manger.', 'lavez', ['laver', 'lavé'], 'Avec <em>vous</em>, le verbe se termine par <strong>ez</strong> : vous lavez.', 1),
+  /* v5 : ajouts pour arriver à une trentaine de questions */
+  PH("Le maître va … la leçon.", "expliquer", ["expliqué"], "« Le maître va <em>vendre</em> » : <strong>er</strong>.", 0),
+  PH("Le maître a … la leçon.", "expliqué", ["expliquer"], "« Le maître a <em>vendu</em> » : <strong>é</strong>.", 0),
+  PH("Attention, tu vas … !", "tomber", ["tombé"], "« Tu vas <em>vendre</em> » : <strong>er</strong>.", 0),
+  PH("Mon frère est … de vélo.", "tombé", ["tomber"], "« Il est <em>vendu</em> » : <strong>é</strong>.", 1),
+  PH("Nous avons … des coquillages.", "ramassé", ["ramasser"], "« Nous avons <em>vendu</em> » : <strong>é</strong>.", 1),
+  PH("Il est temps de … les jouets.", "ramasser", ["ramassé"], "« Il est temps de <em>vendre</em> » : <strong>er</strong>.", 1),
 ];
 GEN.r1ce = genBanque(B_R1CE, 'Règle 1 : é/er/ez/imparfait');
 
@@ -1215,6 +1240,15 @@ const B_R2CE = [
   PH('Tu … ton lit.', 'fais', ['fait', 'font'], 'Avec <em>tu</em> : <strong>tu fais</strong>, avec un s.'),
   PH('Elles … un bonhomme de neige.', 'font', ['fait', 'fais'], 'Avec <em>elles</em> : <strong>elles font</strong>.', 1),
   PH('Mon chien et mon chat … ensemble.', 'dorment', ['dort', 'dors'], 'Deux sujets = ils : <strong>ils dorment</strong>.', 1),
+  /* v5 : ajouts pour arriver à une trentaine de questions */
+  PH("Le maître … une histoire.", "raconte", ["racontes", "racontent"], "Le sujet est <em>le maître</em> (= il) : <strong>il raconte</strong>.", 0),
+  PH("Les vaches … dans le pré.", "mangent", ["mange", "manges"], "Le sujet est <em>les vaches</em> (= elles) : <strong>-ent</strong>.", 0),
+  PH("Nous … nos chaussures.", "mettons", ["mettent", "mettez"], "Avec <em>nous</em>, le verbe se termine par <strong>-ons</strong>.", 0),
+  PH("Vous … trop fort !", "criez", ["crient", "cries"], "Avec <em>vous</em>, le verbe se termine par <strong>-ez</strong>.", 0),
+  PH("Je … à l'école à pied.", "vais", ["va", "vas"], "Avec <em>je</em> : je <strong>vais</strong> (tu vas, il va).", 1),
+  PH("Mes amis et moi … du vélo.", "faisons", ["font", "fais"], "<em>Mes amis et moi</em>, c'est <em>nous</em> : <strong>nous faisons</strong>.", 1),
+  PH("Sur la branche … deux oiseaux.", "chantent", ["chante", "chantes"], "Le sujet est après le verbe : qui est-ce qui chante ? <em>deux oiseaux</em> : <strong>-ent</strong>.", 1),
+  PH("Le chien et le chat … dans la même gamelle.", "mangent", ["mange", "manges"], "Deux sujets, c'est <em>ils</em> : <strong>-ent</strong>.", 1),
 ];
 GEN.r2ce = genBanque(B_R2CE, 'Règle 2 : accord sujet/verbe');
 
@@ -1242,6 +1276,15 @@ const B_R3CE = [
   PH('une … nouvelle', 'bonne', ['bon', 'bone'], '<em>bon</em> devient <strong>bonne</strong> au féminin : deux n.', 1),
   PH('les élèves sont …', 'contents', ['content', 'contentent'], '<em>Les élèves sont contents</em> : l\'adjectif s\'accorde aussi après le verbe être.', 1),
   PH('la porte est …', 'ouverte', ['ouvert', 'ouverts'], '<em>la porte</em> : féminin, <strong>ouverte</strong>.', 1),
+  /* v5 : ajouts pour arriver à une trentaine de questions */
+  PH("des pommes …", "rouges", ["rouge", "rougent"], "<em>des pommes</em> est au pluriel : l'adjectif prend un <strong>s</strong>.", 0),
+  PH("une … fille", "jolie", ["joli", "jolis"], "<em>une fille</em> est au féminin : l'adjectif prend un <strong>e</strong>.", 0),
+  PH("une tarte …", "sucrée", ["sucré", "sucrés"], "<em>une tarte</em> est au féminin : <strong>sucrée</strong>.", 0),
+  PH("des … jouets", "nouveaux", ["nouveau", "nouveaus"], "<em>nouveau</em> fait <strong>nouveaux</strong> au pluriel, avec un x, comme <em>beaux</em>.", 1),
+  PH("une chemise …", "blanche", ["blanc", "blanches"], "Le féminin de <em>blanc</em>, c'est <strong>blanche</strong>.", 1),
+  PH("les … chiens", "gros", ["grosse", "groses"], "<em>gros</em> finit déjà par un s : il ne change pas au pluriel.", 1),
+  PH("des …", "journaux", ["journals", "journaus"], "Les noms en <em>-al</em> font souvent <strong>-aux</strong> au pluriel : un journal, des journaux.", 1),
+  PH("Les cerises sont …", "mûres", ["mûre", "mûr"], "Après <em>sont</em>, l'adjectif s'accorde aussi : les cerises (féminin pluriel) sont <strong>mûres</strong>.", 1),
 ];
 GEN.r3ce = genBanque(B_R3CE, 'Règle 3 : accord adjectif/nom');
 
@@ -1262,6 +1305,22 @@ const B_R5CE = [
   PH('Le chien enterre … os dans le jardin.', 'ses', ['ces'], 'Les os du chien : <strong>ses</strong>.', 1),
   PH('Range … livres, qui traînent par terre !', 'ces', ['ses'], 'Les livres que je montre : <strong>ces</strong> livres-là.', 1),
   PH('Mon frère a cassé … lunettes.', 'ses', ['ces'], 'Les lunettes de mon frère : <strong>ses</strong>.', 1),
+  /* v5 : ajouts pour arriver à une trentaine de questions */
+  PH("Le lapin mange … carottes.", "ses", ["ces"], "Les carottes du lapin, les siennes : <strong>ses</strong>.", 0),
+  PH("Tu as vu … oiseaux sur le fil ?", "ces", ["ses"], "Je montre les oiseaux : <strong>ces</strong>.", 0),
+  PH("Papa cherche … clés partout.", "ses", ["ces"], "Les clés de papa : <strong>ses</strong>.", 0),
+  PH("… gâteaux-là sont pour le goûter.", "Ces", ["Ses"], "« ces gâteaux-là » : je montre : <strong>ces</strong>.", 0),
+  PH("Lina met … bottes pour sortir.", "ses", ["ces"], "Les bottes de Lina : <strong>ses</strong>.", 0),
+  PH("Qui a dessiné … jolis bateaux ?", "ces", ["ses"], "Je montre les dessins : <strong>ces</strong>.", 1),
+  PH("Le bébé tend … petits bras vers sa maman.", "ses", ["ces"], "Les bras du bébé : <strong>ses</strong>.", 0),
+  PH("Je ne connais pas … enfants, là-bas.", "ces", ["ses"], "Les enfants que je vois là-bas : <strong>ces</strong>.", 1),
+  PH("Le fermier rentre … vaches à l'étable.", "ses", ["ces"], "Les vaches du fermier : <strong>ses</strong>.", 0),
+  PH("Prends … ciseaux, sur la table.", "ces", ["ses"], "Je montre les ciseaux : <strong>ces</strong>.", 0),
+  PH("Le loup montre … dents pointues.", "ses", ["ces"], "Les dents du loup : <strong>ses</strong>.", 1),
+  PH("Écoute … musiciens : ils jouent bien !", "ces", ["ses"], "Je montre les musiciens : <strong>ces</strong>.", 0),
+  PH("Léo a oublié … affaires de piscine.", "ses", ["ces"], "Les affaires de Léo : <strong>ses</strong>.", 0),
+  PH("… jours-ci, il fait très chaud.", "Ces", ["Ses"], "« ces jours-ci » : on montre un moment : <strong>ces</strong>.", 1),
+  PH("Ma voisine arrose … tomates tous les soirs.", "ses", ["ces"], "Les tomates de ma voisine : <strong>ses</strong>.", 1),
 ];
 GEN.r5ce = genBanque(B_R5CE, 'Règle 5 : ses/ces');
 /* ============================================================
@@ -1296,6 +1355,12 @@ const B_AFFIXES = [
   QX('L\'appareil qui sert à arroser, c\'est un…', 'arrosoir', ['arrosoire', 'arroseur'], 'Les noms masculins en <strong>-oir</strong> (des objets) s\'écrivent sans e : <em>arrosoir, couloir, tiroir, miroir</em>. Exceptions : <em>un laboratoire, un répertoire</em>…', 1),
   QX('La femme qui chante, c\'est une…', 'chanteuse', ['chanteure', 'chanteuze'], 'Le féminin de <strong>-eur</strong> est souvent <strong>-euse</strong> : <em>chanteur → chanteuse, danseur → danseuse</em>.'),
   QX('Celui qui conduit, c\'est un…', 'conducteur', ['conduiseur', 'conducteure'], '<em>conduire</em> vient du latin <em>conducere</em> : <strong>conducteur</strong>, comme <em>conduction</em>. Le c latin réapparaît !', 1),
+  /* v5 : ajouts pour arriver à une trentaine de questions */
+  QX("Le contraire de <strong>patient</strong>, c'est…", "impatient", ["inpatient", "imppatient"], "<strong>in-</strong> devient <strong>im-</strong> devant p : <strong>impatient</strong>, comme <em>impossible</em>.", 0),
+  QX("Le contraire de <strong>logique</strong>, c'est…", "illogique", ["inlogique", "ilogique"], "<strong>in-</strong> devient <strong>il-</strong> devant un l : deux l, comme <em>illisible</em>.", 1),
+  QX("Le contraire de <strong>responsable</strong>, c'est…", "irresponsable", ["inresponsable", "iresponsable"], "<strong>in-</strong> devient <strong>ir-</strong> devant un r : deux r, comme <em>irréel</em>.", 1),
+  QX("<em>a</em> + <em>firmer</em> (rendre ferme) donne…", "affirmer", ["afirmer", "acfirmer"], "Le préfixe latin <em>ad-</em> devient <strong>af-</strong> devant un f : <strong>affirmer</strong>, <em>affronter</em>, <em>affaiblir</em>.", 1),
+  QX("Le nom formé sur <strong>transmettre</strong>, c'est…", "transmission", ["transmition", "transmision"], "Les verbes en <em>-mettre</em> donnent des noms en <strong>-mission</strong> : <em>permettre, permission</em>.", 1),
 ];
 GEN.affixes = genBanque(B_AFFIXES, 'Les préfixes et les suffixes');
 
@@ -1319,6 +1384,19 @@ const B_LATIN = [
   QX('Les mots populaires et les mots savants : <em>caput</em> (la tête) a donné le mot populaire <strong>chef</strong> et le mot savant…', 'capitale', ['chapeau', 'cheval'], 'Le même mot latin a donné un mot <strong>populaire</strong>, qui a beaucoup changé (<em>chef</em>), et un mot <strong>savant</strong>, fabriqué plus tard et resté proche du latin (<em>capitale, capital</em>).', 1),
   QX('Le mot savant formé sur le même mot latin que <strong>doigt</strong> (<em>digitus</em>), c\'est…', 'digital', ['doigté', 'dague'], '<em>doigt</em> est le mot populaire, <em>digital</em> le mot savant : il a gardé le g et le t du latin.', 1),
   QX('Le mot savant formé sur le même mot latin que <strong>eau</strong> (<em>aqua</em>), c\'est…', 'aquatique', ['eaux', 'oiseau'], 'Le mot populaire <em>eau</em> a perdu toutes ses lettres latines ; le mot savant <em>aquatique</em> les a gardées.', 1),
+  /* v5 : ajouts pour arriver à une trentaine de questions */
+  QX("Le t muet de <strong>lit</strong> s'entend dans…", "literie", ["lisible", "lion"], "Du latin <em>lectus</em> : <em>lit, literie, alité</em> (couché dans son lit).", 0),
+  QX("Le d muet de <strong>froid</strong> s'entend dans…", "froideur", ["froissé", "fromage"], "<em>froid, froide, froideur</em> : la famille fait entendre le d.", 0),
+  QX("Le s disparu de <strong>forêt</strong> se retrouve dans…", "forestier", ["fortune", "fourmi"], "<strong>forêt</strong> s'écrivait <em>forest</em> : l'accent remplace le s, qu'on entend dans <em>forestier</em>.", 0),
+  QX("Le mot savant formé sur le même mot latin que <strong>mère</strong> (<em>mater</em>), c'est…", "maternel", ["marée", "matelas"], "<em>mater</em> a donné <em>mère</em> (mot populaire) et <em>maternel, maternité</em> (mots savants).", 0),
+  QX("Le mot savant formé sur le même mot latin que <strong>père</strong> (<em>pater</em>), c'est…", "paternel", ["parent", "patte"], "<em>pater</em> a donné <em>père</em> et <em>paternel</em>.", 0),
+  QX("Un <strong>bilingue</strong> parle deux langues. Le latin <em>lingua</em> veut dire…", "la langue", ["le lien", "la ligne"], "<em>lingua</em> : <em>langue, linguistique, bilingue</em>.", 0),
+  QX("Le s disparu de <strong>fenêtre</strong> se retrouve dans…", "défenestrer", ["fendre", "fenouil"], "Du latin <em>fenestra</em> : <em>défenestrer</em>, jeter par la fenêtre.", 1),
+  QX("Le s disparu de <strong>maître</strong> se retrouve dans…", "magistral", ["maintenir", "maîtresse"], "Du latin <em>magister</em> : un cours <em>magistral</em>, un <em>magistrat</em>.", 1),
+  QX("Le s disparu de <strong>île</strong> se retrouve dans…", "insulaire", ["illustre", "idole"], "Du latin <em>insula</em> : un <em>insulaire</em> habite une île.", 1),
+  QX("Le mot savant formé sur le même mot latin que <strong>froid</strong> (<em>frigidus</em>), c'est…", "frigorifique", ["frisson", "fraîcheur"], "<em>frigidus</em> a donné <em>froid</em> (populaire) et <em>frigorifique, frigo</em> (savants).", 1),
+  QX("Le mot savant formé sur le même mot latin que <strong>œil</strong> (<em>oculus</em>), c'est…", "oculaire", ["oignon", "ovale"], "<em>oculus</em> a donné <em>œil</em> et <em>oculaire, oculiste</em>.", 1),
+  QX("Le mot savant formé sur le même mot latin que <strong>nuit</strong> (<em>nox, noctis</em>), c'est…", "nocturne", ["noisette", "note"], "<em>nox, noctis</em> a donné <em>nuit</em> et <em>nocturne</em> (qui se passe la nuit).", 1),
 ];
 GEN.latin = genBanque(B_LATIN, 'Les mots venus du latin');
 
@@ -1340,10 +1418,27 @@ const B_GREC = [
   QX('Quel mot vient du grec ?', 'pharmacie', ['farine', 'fenêtre'], '<strong>ph</strong> trahit le grec : <em>pharmakon</em>, le remède. <em>Farine</em> et <em>fenêtre</em> viennent du latin, avec un f.'),
   QX('Quel mot vient du grec ?', 'théâtre', ['tête', 'terre'], 'Le <strong>th</strong> trahit le grec : <em>theatron</em>, le lieu d\'où l\'on regarde.'),
   QX('Quel mot vient du grec ?', 'dinosaure', ['dimanche', 'dîner'], '<em>deinos</em> (terrible) + <em>sauros</em> (lézard) : le « terrible lézard ».', 1),
+  /* v5 : ajouts pour arriver à une trentaine de questions */
+  QX("<strong>Télévision</strong>, <strong>télescope</strong> : <em>tele</em> veut dire…", "loin", ["image", "grand"], "<em>tele</em> = loin : on voit, on entend de loin.", 0),
+  QX("<strong>Bibliothèque</strong> : <em>biblion</em> veut dire…", "le livre", ["la lettre", "le bureau"], "La bibliothèque est le « coffre à livres » (<em>thêkê</em> = le coffre).", 0),
+  QX("<strong>Hexagone</strong> : <em>hex</em> veut dire…", "six", ["huit", "cinq"], "L'hexagone a six côtés : la France a à peu près cette forme.", 0),
+  QX("<strong>Monologue</strong>, <strong>monorail</strong> : <em>monos</em> veut dire…", "seul, un seul", ["deux", "beaucoup"], "<em>mono-</em> = un seul : <em>monologue</em> (on parle seul), <em>monotone</em>.", 0),
+  QX("<strong>Kilomètre</strong>, <strong>thermomètre</strong> : <em>metron</em> veut dire…", "la mesure", ["la mer", "la marche"], "Tous les <em>-mètre</em> mesurent quelque chose.", 0),
+  QX("<strong>Zoo</strong>, <strong>zoologie</strong> : <em>zôon</em> veut dire…", "l'animal", ["le jardin", "la cage"], "La zoologie étudie les animaux.", 0),
+  QX("<strong>Pharmacie</strong> s'écrit avec ph parce que…", "le mot vient du grec <em>pharmakon</em>, le remède", ["ph est plus joli", "le f n'existait pas"], "Le <strong>ph</strong> reproduit la lettre grecque <em>phi</em>.", 0),
+  QX("Quel mot vient du grec ?", "physique", ["fusil", "facile"], "<strong>physique</strong> : ph et y, du grec <em>phusis</em>, la nature.", 0),
+  QX("<strong>Démocratie</strong> : <em>dêmos</em> veut dire…", "le peuple", ["le diable", "la maison"], "La démocratie, c'est le pouvoir (<em>kratos</em>) du peuple.", 1),
+  QX("<strong>Dinosaure</strong> : <em>deinos</em> (terrible) + <em>sauros</em>, qui veut dire…", "le lézard", ["le dragon", "l'oiseau"], "Le dinosaure est un « lézard terrible ».", 1),
+  QX("<strong>Polygone</strong> : <em>polus</em> veut dire…", "nombreux", ["pointu", "petit"], "Un polygone a plusieurs angles ; un polyglotte parle plusieurs langues.", 1),
+  QX("<strong>Pentagone</strong> : <em>pente</em> veut dire…", "cinq", ["six", "sept"], "Le pentagone a cinq côtés.", 1),
+  QX("Quel mot vient du grec ?", "rhinocéros", ["rivière", "renard"], "<strong>rhinocéros</strong> : <em>rhinos</em> (le nez) + <em>keras</em> (la corne), d'où le rh.", 1),
+  QX("Quel mot vient du grec ?", "athlète", ["atelier", "attente"], "<strong>athlète</strong> : le th vient du grec <em>athlon</em>, le combat, le prix.", 1),
+  QX("<strong>Hippodrome</strong>, <strong>aérodrome</strong> : <em>dromos</em> veut dire…", "la course, la piste", ["le dromadaire", "le toit"], "L'hippodrome est la piste où courent les chevaux (<em>hippos</em>).", 1),
 ];
 GEN.grec = genBanque(B_GREC, 'Les mots venus du grec');
 
 /* --- Les consonnes doubles --- */
+const DB = (ph, r, f, e, n) => QX('Quelle est la bonne écriture ?<br>' + ph, r, f, e, n, ph.replace('…', r) + ' Quelle est la bonne écriture ?');
 const B_DOUBLES = [
   QX('Quelle est la bonne écriture ?<br>J\'… mon chien.', 'appelle', ['apelle', 'appèle'], '<strong>appeler</strong> : deux p (préfixe <em>ad-</em>), et le l se double devant un e muet : <em>j\'appelle</em>.', 0, 'J\'appelle mon chien. Quelle est la bonne écriture ?'),
   QX('Quelle est la bonne écriture ?<br>Nous allons … le bus.', 'attendre', ['atendre', 'attandre'], '<strong>attendre</strong> : deux t (<em>ad + tendre</em>).', 0, 'Nous allons attendre le bus. Quelle est la bonne écriture ?'),
@@ -1361,6 +1456,21 @@ const B_DOUBLES = [
   QX('Quelle est la bonne écriture ?<br>Un … de bois.', 'chariot', ['charriot', 'charrio'], '<strong>chariot</strong> : un seul r… alors que <em>charrette</em> en a deux ! (Depuis 1990, on peut aussi écrire <em>charriot</em>.)', 1, 'Un chariot de bois. Quelle est la bonne écriture ?'),
   QX('Devant une consonne double (ll, tt, ss…), le e…', 'ne prend pas d\'accent', ['prend un accent aigu', 'prend un accent grave'], 'On écrit <em>terre, belle, effort, dessin</em> : jamais d\'accent sur le e devant une consonne double.', 1),
   QX('Pourquoi <strong>apporter</strong>, <strong>attendre</strong>, <strong>arriver</strong> ont-ils une consonne double ?', 'à cause du préfixe latin ad-', ['par hasard', 'parce que ce sont des verbes'], 'Le <strong>d</strong> du préfixe <em>ad-</em> s\'est transformé en la consonne suivante : <em>ad-porter → apporter</em>.', 1),
+  /* v5 : ajouts pour arriver à une trentaine de questions */
+  DB("Le jardinier va … les fleurs.", "arroser", ["aroser", "arrosser"], "<strong>arroser</strong> : deux r (préfixe <em>ad-</em>), et un seul s qui se dit [z].", 0),
+  DB("Peux-tu … la lumière ?", "allumer", ["alumer", "allummer"], "<strong>allumer</strong> : deux l, un seul m.", 0),
+  DB("Je vais t'… un cadeau.", "offrir", ["ofrir", "offrire"], "<strong>offrir</strong> : deux f (préfixe latin <em>ob-</em>).", 0),
+  DB("Il faut … les bougies.", "souffler", ["soufler", "souffller"], "<strong>souffler</strong> : deux f, comme <em>souffle</em>.", 0),
+  DB("J'envoie une … à mon cousin.", "lettre", ["létre", "lètre"], "<strong>lettre</strong> : deux t, donc pas d'accent sur le e.", 0),
+  DB("La cloche va …", "sonner", ["soner", "sonnner"], "<strong>sonner</strong> : deux n, comme <em>sonnerie</em>.", 0),
+  DB("Il pose la … sur la soucoupe.", "tasse", ["tase", "tâsse"], "<strong>tasse</strong> : deux s pour faire [s] entre deux voyelles.", 0),
+  DB("On a planté un … dans la cour.", "pommier", ["pomier", "pommié"], "<strong>pommier</strong> : deux m, comme <em>pomme</em>.", 0),
+  DB("Je fais une … : 3 + 4.", "addition", ["adition", "addittion"], "<strong>addition</strong> : deux d (<em>ad-</em> + <em>dare</em>, « donner en plus »).", 1),
+  DB("J'ai vu une … pour le cirque.", "affiche", ["afiche", "affishe"], "<strong>affiche</strong> : deux f (<em>ad-</em> + <em>ficher</em>, fixer).", 1),
+  DB("La maîtresse va … le tableau.", "effacer", ["éffacer", "efacer"], "<strong>effacer</strong> : deux f, et pas d'accent sur le e devant la consonne double.", 1),
+  DB("Ce jeu est …", "passionnant", ["passionant", "pasionnant"], "<strong>passionnant</strong> : deux s et deux n, comme <em>passion, passionner</em>.", 1),
+  DB("Il faut … la table.", "mettre", ["métre", "mètre"], "<strong>mettre</strong> : deux t, donc pas d'accent. (Le <em>mètre</em>, la mesure, n'a qu'un t.)", 1),
+  DB("Le village est au pied de la …", "colline", ["coline", "collinne"], "<strong>colline</strong> : deux l, un n.", 1),
 ];
 GEN.doubles = genBanque(B_DOUBLES, 'Les consonnes doubles');
 
@@ -1388,6 +1498,15 @@ const B_HOMOLEX2 = [
   HOMO('Le loup avait le … de manger la chèvre.', 'dessein', ['dessin'], 'Un <strong>dessein</strong> : un projet, une intention (vieilli).', 1),
   HOMO('Le chat boit du … dans son bol.', 'lait', ['laid', 'lai'], 'Le <strong>lait</strong> (<em>laitier</em>).'),
   HOMO('Ce crapaud n\'est pas beau, il est …', 'laid', ['lait', 'lai'], '<strong>laid</strong>, le contraire de beau : le d s\'entend dans <em>laide, laideur</em>.'),
+  /* v5 : ajouts pour arriver à une trentaine de questions */
+  HOMO("Je remplis mon … d'eau.", "seau", ["saut", "sot"], "Le <strong>seau</strong> pour porter l'eau, avec eau.", 0),
+  HOMO("Le cheval fait un … par-dessus la barrière.", "saut", ["seau", "sot"], "Le <strong>saut</strong> : de <em>sauter</em>, d'où le t.", 1),
+  HOMO("Le roi a mis son … sur la lettre.", "sceau", ["seau", "saut"], "Le <strong>sceau</strong> : le cachet du roi, qu'on <em>scelle</em> sur la lettre.", 1),
+  HOMO("La … du vélo est crevée.", "roue", ["roux", "rouent"], "La <strong>roue</strong> : le e final, comme dans <em>rouer</em>.", 0),
+  HOMO("Il a les cheveux …", "roux", ["roue", "rous"], "<strong>roux</strong>, au féminin <em>rousse</em> : le x.", 0),
+  HOMO("Le … tète sa mère.", "veau", ["vos", "vaut"], "Le <strong>veau</strong>, le petit de la vache, avec eau.", 0),
+  HOMO("Le … brame dans la forêt.", "cerf", ["serre", "sert"], "Le <strong>cerf</strong>, avec un f muet.", 1),
+  HOMO("Le jardinier fait pousser des tomates dans une …", "serre", ["cerf", "sert"], "La <strong>serre</strong>, où l'on garde les plantes au chaud : deux r, un e.", 1),
 ];
 GEN.homolex2 = genBanque(B_HOMOLEX2, 'Les homophones lexicaux');
 /* ============================================================
@@ -1492,13 +1611,19 @@ const B_HOMO2 = [
   PH('On … mangé des crêpes.', 'a', ['à', 'as'], '<strong>On a</strong> : verbe avoir (on avait). Avec <em>on</em>, le verbe est au singulier.'),
   PH('Ils … partis tôt.', 'sont', ['son'], '<strong>sont</strong> : ils <em>étaient</em> partis.'),
   PH('Mes amis … gagné.', 'ont', ['on'], '<strong>ont</strong> : mes amis <em>avaient</em> gagné.'),
+  /* v5 : ajouts pour arriver à une trentaine de questions */
+  PH("Je ne sais pas … est mon livre.", "où", ["ou"], "Le lieu : <strong>où</strong>, avec un accent. On ne peut pas dire « ou bien ».", 0),
+  PH("Tu préfères la mer … la montagne ?", "ou", ["où"], "On peut dire <em>ou bien</em> : <strong>ou</strong>, sans accent.", 0),
+  PH("Nous avons … de pain.", "peu", ["peut", "peux"], "Le contraire de <em>beaucoup</em> : <strong>peu</strong>.", 0),
+  PH("Le chat ? Le chien … poursuivi.", "l'a", ["la", "là"], "On peut dire « l'<em>avait</em> poursuivi » : <strong>l'a</strong>.", 1),
+  PH("Ils ont oublié … cartables.", "leurs", ["leur"], "Plusieurs cartables (on peut dire <em>ses</em> cartables) : <strong>leurs</strong>.", 1),
+  PH("Il … a pas de vent aujourd'hui.", "n'y", ["ni"], "« Il <strong>n'y</strong> a pas » : la négation <em>ne</em> + <em>y</em>.", 1),
 ];
 GEN.homo2 = genBanque(B_HOMO2, 'Les homophones grammaticaux');
 
 /* --- Règle 1 : é/er/ez/imparfait --- */
 const B_R1CM = [
-  PH('Il commence à …', 'pleuvoir', ['pleuvé', 'pleuvait'], 'Après <em>à</em>, l\'infinitif : on peut dire « commence à <em>vendre</em> ». (Ici, un verbe en -oir.)'),
-  PH('Hier, je … une histoire quand le téléphone a sonné.', 'lisais', ['lisé', 'liser'], 'Une action qui dure dans le passé, à l\'imparfait : on entend [è], <strong>-ais</strong>.'),
+  PH('Hier, je … un film quand le téléphone a sonné.', 'regardais', ['regardé', 'regarder'], 'Une action qui dure dans le passé, à l\'imparfait : on entend [è], <strong>-ais</strong>.'),
   PH('Nous avons … les vitres.', 'lavé', ['laver', 'lavez'], '« Nous avons <em>vendu</em> » : <strong>é</strong>.'),
   PH('Vous … trop vite.', 'parlez', ['parler', 'parlé'], 'Avec <em>vous</em> : <strong>-ez</strong>.'),
   PH('Je vous entends …', 'chanter', ['chanté', 'chantez'], '« Je vous entends <em>vendre</em> » : <strong>er</strong>.'),
@@ -1510,11 +1635,26 @@ const B_R1CM = [
   PH('Les feuilles … tombent en automne.', 'séchées', ['sécher', 'séchez'], '« Les feuilles <em>vendues</em> » : participe passé employé comme adjectif, accordé : <strong>séchées</strong>.', 1),
   PH('J\'ai envie de …', 'danser', ['dansé', 'dansais'], '« J\'ai envie de <em>vendre</em> » : <strong>er</strong>.'),
   PH('Tu as … ton goûter ?', 'mangé', ['manger', 'mangeais'], '« Tu as <em>vendu</em> » : <strong>é</strong>.'),
-  PH('Pendant que tu …, je rangeais.', 'dormais', ['dormé', 'dormir'], 'À l\'imparfait, avec <em>tu</em> : <strong>-ais</strong>.', 1),
+  PH('Pendant que tu …, je rangeais.', 'jouais', ['joué', 'jouer'], 'À l\'imparfait, avec <em>tu</em> : <strong>-ais</strong>.', 1),
   PH('Nous allons … ensemble.', 'travailler', ['travaillé', 'travaillez'], '« Nous allons <em>vendre</em> » : <strong>er</strong>.'),
   PH('Ce gâteau a été … par mamie.', 'préparé', ['préparer', 'préparait'], '« A été <em>vendu</em> » : <strong>é</strong>.', 1),
   PH('Sans …, il a pris mon stylo.', 'demander', ['demandé', 'demandait'], 'Après <em>sans</em> : l\'infinitif (« sans <em>vendre</em> »).', 1),
   PH('Je l\'ai entendu …', 'crier', ['crié', 'criait'], '« Je l\'ai entendu <em>vendre</em> » : <strong>er</strong>.', 1),
+  /* v5 : ajouts pour arriver à une trentaine de questions */
+  PH("Le chat s'est … sous le lit.", "caché", ["cacher", "cachait"], "« Il s'est <em>vendu</em> » : <strong>é</strong>.", 0),
+  PH("Elle aime … le soir.", "marcher", ["marché", "marchait"], "« Elle aime <em>vendre</em> » : <strong>er</strong>.", 0),
+  PH("Les enfants ont … la maîtresse.", "écouté", ["écouter", "écoutaient"], "« Ils ont <em>vendu</em> » : <strong>é</strong>.", 0),
+  PH("Quand j'étais petit, je … souvent.", "tombais", ["tombé", "tomber"], "Une habitude dans le passé, à l'imparfait : on entend [è], <strong>-ais</strong>.", 0),
+  PH("Elle a … le bus.", "raté", ["rater", "ratait"], "« Elle a <em>vendu</em> » : <strong>é</strong>.", 0),
+  PH("Va … ton frère !", "chercher", ["cherché", "cherchez"], "« Va <em>vendre</em> » : <strong>er</strong>.", 0),
+  PH("Arrête de … !", "bavarder", ["bavardé", "bavardez"], "« Arrête de <em>vendre</em> » : <strong>er</strong>.", 0),
+  PH("Il est parti sans …", "déjeuner", ["déjeuné", "déjeunait"], "Après <em>sans</em> : l'infinitif, <strong>er</strong>.", 1),
+  PH("Vous … la vaisselle ?", "essuyez", ["essuyer", "essuyé"], "Avec <em>vous</em> : <strong>-ez</strong>.", 1),
+  PH("Les élèves … quand la cloche a sonné.", "travaillaient", ["travaillé", "travailler"], "Une action qui dure dans le passé, à l'imparfait : <strong>-aient</strong>.", 1),
+  PH("Avez-vous … vos devoirs ?", "terminé", ["terminer", "terminez"], "« Avez-vous <em>vendu</em> » : <strong>é</strong>.", 1),
+  PH("Vous allez … le train !", "rater", ["raté", "ratez"], "« Vous allez <em>vendre</em> » : <strong>er</strong>. Le verbe conjugué avec <em>vous</em>, c'est <em>allez</em>.", 1),
+  PH("Les maisons … au bord de la mer sont belles.", "situées", ["situer", "situaient"], "« Les maisons <em>vendues</em> » : <strong>é</strong>, accordé avec <em>maisons</em>.", 1),
+  PH("Pendant les vacances, nous … à la pêche.", "allions", ["allé", "aller"], "Une habitude dans le passé, à l'imparfait : <strong>nous allions</strong>.", 1),
 ];
 GEN.r1cm = genBanque(B_R1CM, 'Règle 1 : é/er/ez/imparfait');
 
@@ -1538,6 +1678,19 @@ const B_R2CM = [
   PH('Il … beau aujourd\'hui.', 'fait', ['fais', 'font'], '<strong>il fait</strong>.'),
   PH('Les fleurs que tu m\'as offertes … bon.', 'sentent', ['sent', 'sens'], 'Qui sent bon ? <em>les fleurs</em> : <strong>sentent</strong>.', 1),
   PH('Ni Paul ni Lina ne … venir.', 'peuvent', ['peut', 'peux'], 'Deux sujets : <strong>peuvent</strong>.', 1),
+  /* v5 : ajouts pour arriver à une trentaine de questions */
+  PH("Les feuilles de l'arbre … en automne.", "tombent", ["tombe", "tombes"], "Qui est-ce qui tombe ? <em>les feuilles</em> (et pas <em>l'arbre</em>) : <strong>-ent</strong>.", 0),
+  PH("Nous … nos vélos.", "réparons", ["réparent", "répare"], "Avec <em>nous</em> : <strong>-ons</strong>.", 0),
+  PH("Tu … toujours en retard.", "arrives", ["arrive", "arrivent"], "Avec <em>tu</em> : <strong>-s</strong>.", 0),
+  PH("Les élèves de la classe … à la cantine.", "déjeunent", ["déjeune", "déjeunes"], "Qui est-ce qui déjeune ? <em>les élèves</em> : <strong>-ent</strong>.", 0),
+  PH("Mon père et ma mère … au cinéma.", "vont", ["va", "vas"], "Deux sujets, c'est <em>ils</em> : <strong>ils vont</strong>.", 0),
+  PH("Le bruit des vagues … le bébé.", "berce", ["bercent", "berces"], "Qui est-ce qui berce ? <em>le bruit</em> (et pas <em>les vagues</em>) : <strong>il berce</strong>.", 1),
+  PH("Ses livres, Lina les … tous les soirs.", "lit", ["lisent", "lis"], "<em>les</em> fait écran : le sujet est <em>Lina</em> : <strong>elle lit</strong>.", 1),
+  PH("Mes amis, je leur … une lettre.", "écris", ["écrivent", "écrit"], "<em>leur</em> fait écran : le sujet est <em>je</em> : <strong>j'écris</strong>.", 1),
+  PH("Dans la mare … des grenouilles.", "coassent", ["coasse", "coasses"], "Le sujet est après le verbe : qui coasse ? <em>des grenouilles</em> : <strong>-ent</strong>.", 1),
+  PH("C'est toi qui … raison.", "as", ["a", "ont"], "<em>qui</em> reprend <em>toi</em> : toi, tu <strong>as</strong> raison.", 1),
+  PH("Chacun … ses affaires.", "range", ["rangent", "ranges"], "<em>chacun</em>, c'est <em>il</em> : <strong>il range</strong>.", 1),
+  PH("Le troupeau de moutons … dans la montagne.", "monte", ["montent", "montes"], "Qui est-ce qui monte ? <em>le troupeau</em> (il) : <strong>il monte</strong>.", 1),
 ];
 GEN.r2cm = genBanque(B_R2CM, 'Règle 2 : accord sujet/verbe');
 
@@ -1559,6 +1712,21 @@ const B_R3CM = [
   PH('Les … bateaux du port', 'vieux', ['vieils', 'vieus'], '<strong>vieux</strong> (mais : un <em>vieil</em> arbre, devant une voyelle).', 1),
   PH('une … nouvelle', 'mauvaise', ['mauvais', 'mauvaises'], '<em>une nouvelle</em> : féminin singulier, <strong>mauvaise</strong>.'),
   PH('des pommes …', 'mûres', ['mûrs', 'mûre'], '<em>des pommes</em> : féminin pluriel, <strong>mûres</strong>.'),
+  /* v5 : ajouts pour arriver à une trentaine de questions */
+  PH("des fleurs …", "fanées", ["fané", "fanés"], "<em>des fleurs</em> : féminin pluriel, <strong>-ées</strong>.", 0),
+  PH("des pantalons …", "bleus", ["bleu", "bleue"], "<em>des pantalons</em> : masculin pluriel, <strong>s</strong>.", 0),
+  PH("des chevaux …", "sauvages", ["sauvage", "sauvagent"], "Pluriel : <strong>s</strong>.", 0),
+  PH("les … vacances", "grandes", ["grande", "grands"], "<em>les vacances</em> : féminin pluriel.", 0),
+  PH("Ma grand-mère est …", "heureuse", ["heureux", "heureuses"], "Après <em>est</em>, l'adjectif s'accorde avec le sujet : féminin, <strong>heureuse</strong>.", 0),
+  PH("des hiboux …", "gris", ["grises", "griss"], "<em>gris</em> finit déjà par un s : il ne change pas au masculin pluriel.", 0),
+  PH("les … rois", "premiers", ["premier", "premières"], "<em>les rois</em> : masculin pluriel.", 0),
+  PH("une voix …", "douce", ["doux", "douse"], "Le féminin de <em>doux</em>, c'est <strong>douce</strong>.", 1),
+  PH("Ces gâteaux sont …", "délicieux", ["délicieuxs", "délicieus"], "Les adjectifs en <em>-eux</em> ne changent pas au masculin pluriel.", 1),
+  PH("des chemises …", "orange", ["oranges", "orangent"], "<em>orange</em> est le nom d'un fruit utilisé comme couleur : il reste <strong>invariable</strong>, comme <em>marron</em>.", 1),
+  PH("une lettre et un colis …", "lourds", ["lourdes", "lourd"], "Un nom féminin et un nom masculin : l'adjectif se met au <strong>masculin pluriel</strong>.", 1),
+  PH("des récits …", "originaux", ["originals", "originauxs"], "Les adjectifs en <em>-al</em> font <strong>-aux</strong> au masculin pluriel.", 1),
+  PH("des lunettes …", "neuves", ["neufs", "neuve"], "Le féminin de <em>neuf</em>, c'est <em>neuve</em> ; au pluriel, <strong>neuves</strong>.", 1),
+  PH("Elle porte une robe et un chapeau …", "noirs", ["noires", "noir"], "Un nom féminin et un nom masculin : <strong>masculin pluriel</strong>.", 1),
 ];
 GEN.r3cm = genBanque(B_R3CM, 'Règle 3 : accord adjectif/nom');
 
@@ -1576,6 +1744,25 @@ const B_R4CM = [
   PH('Le soleil … couche derrière la colline.', 'se', ['ce'], '<em>se coucher</em> : <strong>se</strong>.'),
   PH('Ils … sont trompés de chemin.', 'se', ['ce'], '<em>se tromper</em> : <strong>se</strong> (nous nous sommes trompés).', 1),
   PH('… à quoi je pense, c\'est aux vacances.', 'Ce', ['Se'], '<strong>ce à quoi</strong>.', 1),
+  /* v5 : ajouts pour arriver à une trentaine de questions */
+  PH("Le chat … cache sous le lit.", "se", ["ce"], "Un verbe pronominal : il <strong>se</strong> cache (je <em>me</em> cache).", 0),
+  PH("… livre est passionnant.", "Ce", ["Se"], "Devant le nom <em>livre</em> : <strong>ce</strong>.", 0),
+  PH("Les oiseaux … posent sur le fil.", "se", ["ce"], "Ils <strong>se</strong> posent (je <em>me</em> pose).", 0),
+  PH("… soir, nous irons au cinéma.", "Ce", ["Se"], "Devant le nom <em>soir</em> : <strong>ce</strong>.", 0),
+  PH("Il … promène dans la forêt.", "se", ["ce"], "Il <strong>se</strong> promène (je <em>me</em> promène).", 0),
+  PH("Elle … brosse les dents.", "se", ["ce"], "Elle <strong>se</strong> brosse (je <em>me</em> brosse).", 0),
+  PH("… garçon court vite.", "Ce", ["Se"], "Devant le nom <em>garçon</em> : <strong>ce</strong>.", 0),
+  PH("… pays est très beau.", "Ce", ["Se"], "Devant le nom <em>pays</em> : <strong>ce</strong>.", 0),
+  PH("Mon frère … lève tôt.", "se", ["ce"], "Il <strong>se</strong> lève (je <em>me</em> lève).", 0),
+  PH("Je ne sais pas … qu'il veut.", "ce", ["se"], "Devant <em>que</em> : <strong>ce que</strong>.", 1),
+  PH("… n'est pas grave.", "Ce", ["Se"], "Devant le verbe <em>être</em> : <strong>ce</strong> n'est pas.", 0),
+  PH("… dont tu parles est vrai.", "Ce", ["Se"], "Devant <em>dont</em> : <strong>ce dont</strong>.", 1),
+  PH("Tout … qui brille n'est pas or.", "ce", ["se"], "Devant <em>qui</em> : <strong>ce qui</strong>.", 1),
+  PH("Les enfants … sont bien amusés.", "se", ["ce"], "Ils <strong>se</strong> sont amusés (je <em>me</em> suis amusé).", 1),
+  PH("Il faut … dépêcher.", "se", ["ce"], "<em>se dépêcher</em> : il faut que je <em>me</em> dépêche.", 1),
+  PH("Range … que tu as sorti.", "ce", ["se"], "Devant <em>que</em> : <strong>ce que</strong>.", 1),
+  PH("… fut une belle journée.", "Ce", ["Se"], "Devant le verbe <em>être</em> (fut) : <strong>ce</strong>.", 1),
+  PH("Elle … demande quelle heure il est.", "se", ["ce"], "Elle <strong>se</strong> demande (je <em>me</em> demande).", 1),
 ];
 GEN.r4cm = genBanque(B_R4CM, 'Règle 4 : se/ce');
 
@@ -1593,6 +1780,25 @@ const B_R5CM = [
   PH('… vraiment trop bon !', 'C\'est', ['S\'est', 'Ses'], '<strong>c\'est</strong> = cela est.'),
   PH('Paul et … parents sont partis.', 'ses', ['ces', 'c\'est'], 'Les parents de Paul : <strong>ses</strong>.'),
   PH('… dans … moments-là qu\'on voit ses vrais amis.', 'C\'est', ['S\'est', 'Ses'], 'Le premier mot manquant : <strong>c\'est</strong> (le second : <em>ces</em> moments-là).', 1),
+  /* v5 : ajouts pour arriver à une trentaine de questions */
+  PH("Le chien remue … oreilles.", "ses", ["ces"], "Les oreilles du chien : <strong>ses</strong> (les siennes).", 0),
+  PH("… chaussures-là sont trop petites.", "Ces", ["Ses"], "Je montre : <strong>ces</strong> chaussures-là.", 0),
+  PH("… la fête !", "C'est", ["S'est", "Ces"], "On peut dire <em>cela est</em> la fête : <strong>c'est</strong>.", 0),
+  PH("Le bébé … endormi.", "s'est", ["c'est", "ces"], "Un verbe pronominal : il <strong>s'est</strong> endormi (je <em>me</em> suis endormi).", 0),
+  PH("… l'heure de partir.", "C'est", ["S'est", "Ses"], "<em>Cela est</em> l'heure : <strong>c'est</strong>.", 0),
+  PH("Lina a invité tous … amis.", "ses", ["ces"], "Les amis de Lina : <strong>ses</strong>.", 0),
+  PH("Tu as vu … nuages noirs ?", "ces", ["ses"], "Je montre les nuages : <strong>ces</strong>.", 0),
+  PH("Le soleil … couché.", "s'est", ["c'est"], "Il <strong>s'est</strong> couché (je <em>me</em> suis couché).", 0),
+  PH("Le peintre range … pinceaux.", "ses", ["ces"], "Les pinceaux du peintre : <strong>ses</strong>.", 0),
+  PH("… bien, continue !", "C'est", ["S'est"], "<em>Cela est</em> bien : <strong>c'est</strong>.", 0),
+  PH("L'oiseau a perdu … plumes.", "ses", ["ces"], "Les plumes de l'oiseau : <strong>ses</strong>.", 0),
+  PH("Mon frère … coupé le doigt.", "s'est", ["c'est"], "Il <strong>s'est</strong> coupé (je <em>me</em> suis coupé).", 1),
+  PH("… mon frère qui a gagné.", "C'est", ["S'est"], "<em>Cela est</em> mon frère qui a gagné : <strong>c'est</strong>.", 1),
+  PH("… pour toi, ce cadeau.", "C'est", ["S'est"], "<em>Cela est</em> pour toi : <strong>c'est</strong>.", 1),
+  PH("Elle … trompée de route.", "s'est", ["c'est"], "Elle <strong>s'est</strong> trompée (je <em>me</em> suis trompée).", 1),
+  PH("… enfants-là sont mes voisins.", "Ces", ["Ses"], "Je montre : <strong>ces</strong> enfants-là.", 1),
+  PH("Qui … assis à ma place ?", "s'est", ["c'est"], "Qui <strong>s'est</strong> assis ? (je <em>me</em> suis assis).", 1),
+  PH("… vrai, je te le promets.", "C'est", ["S'est"], "<em>Cela est</em> vrai : <strong>c'est</strong>.", 1),
 ];
 GEN.r5cm = genBanque(B_R5CM, 'Règle 5 : ses/ces');
 
@@ -1610,6 +1816,25 @@ const B_R7CM = [
   PH('Hier soir, je … tranquillement quand l\'orage éclata.', 'lisais', ['lis', 'lus'], 'L\'action qui dure en arrière-plan : l\'<strong>imparfait</strong>, <strong>-ais</strong> (« nous lisions »).', 1),
   PH('Ce matin-là, je … la porte et je vis le loup.', 'fermai', ['fermais'], 'Une action brève : passé simple du 1er groupe, <strong>-ai</strong> (« nous fermâmes »).', 1),
   PH('Chaque été, je … chez ma grand-mère.', 'passais', ['passai'], 'Une habitude dans le passé : imparfait, <strong>-ais</strong> (« nous passions »).', 1),
+  /* v5 : ajouts pour arriver à une trentaine de questions */
+  PH("Demain, je … mes grands-parents.", "verrai", ["verrais"], "Au futur, on entend [é] : <strong>-ai</strong>. Truc : avec <em>nous</em>, on dit « nous verrons » (pas « -ions »).", 0),
+  PH("Si j'étais riche, j'… un château.", "achèterais", ["achèterai"], "Au conditionnel, on entend [è] : <strong>-ais</strong>. Truc : avec <em>nous</em>, on dit « nous achèterions ».", 0),
+  PH("Je … ce livre la semaine prochaine.", "finirai", ["finirais"], "Au futur, on entend [é] : <strong>-ai</strong>. Truc : avec <em>nous</em>, on dit « nous finirons » (pas « -ions »).", 0),
+  PH("J'… bien avoir un chien !", "aimerais", ["aimerai"], "Un souhait : le conditionnel, <strong>-ais</strong>. Truc : « nous aimerions ».", 0),
+  PH("Je te … demain.", "téléphonerai", ["téléphonerais"], "Au futur, on entend [é] : <strong>-ai</strong>. Truc : avec <em>nous</em>, on dit « nous téléphonerons » (pas « -ions »).", 0),
+  PH("Dans dix ans, j'… vingt ans.", "aurai", ["aurais"], "Au futur, on entend [é] : <strong>-ai</strong>. Truc : avec <em>nous</em>, on dit « nous aurons » (pas « -ions »).", 0),
+  PH("Je … à la maison à six heures, c'est promis.", "rentrerai", ["rentrerais"], "Au futur, on entend [é] : <strong>-ai</strong>. Truc : avec <em>nous</em>, on dit « nous rentrerons » (pas « -ions »).", 0),
+  PH("Tous les matins, je … le bus de huit heures.", "prenais", ["prenai"], "Une habitude dans le passé : l'imparfait, <strong>-ais</strong>.", 0),
+  PH("Si j'avais des ailes, je …", "volerais", ["volerai"], "Au conditionnel, on entend [è] : <strong>-ais</strong>. Truc : avec <em>nous</em>, on dit « nous volerions ».", 0),
+  PH("L'an prochain, j'… à nager.", "apprendrai", ["apprendrais"], "Au futur, on entend [é] : <strong>-ai</strong>. Truc : avec <em>nous</em>, on dit « nous apprendrons » (pas « -ions »).", 0),
+  PH("Quand j'étais petit, je … dans ce parc.", "jouais", ["jouai"], "Une habitude dans le passé : l'imparfait, <strong>-ais</strong>.", 1),
+  PH("Soudain, je … un cri.", "poussai", ["poussais"], "Une action soudaine et courte, dans un récit : le passé simple, <strong>-ai</strong>.", 1),
+  PH("Si tu voulais, je t'…", "aiderais", ["aiderai"], "Après <em>si</em> + imparfait : le conditionnel, <strong>-ais</strong>. Truc : « nous aiderions ».", 1),
+  PH("Pendant des heures, je … les étoiles.", "regardais", ["regardai"], "Une action qui dure : l'imparfait, <strong>-ais</strong>.", 1),
+  PH("À ta place, je … prudent.", "serais", ["serai"], "Une supposition : le conditionnel, <strong>-ais</strong>. Truc : « nous serions ».", 1),
+  PH("Je m'… et je partis sans un mot.", "levai", ["levais"], "Des actions qui se suivent dans un récit : le passé simple, <strong>-ai</strong>.", 1),
+  PH("Je … volontiers un morceau de gâteau.", "prendrais", ["prendrai"], "Une demande polie : le conditionnel, <strong>-ais</strong>. Truc : « nous prendrions ».", 1),
+  PH("J'arrivai au château et je … à la porte.", "frappai", ["frappais"], "Une action après l'autre, au passé simple : <strong>-ai</strong>.", 1),
 ];
 GEN.r7cm = genBanque(B_R7CM, 'Règle 7 : ai/ais');
 
@@ -1629,6 +1854,23 @@ const B_R9CM = [
   PH('Ils ont … la porte.', 'ouvert', ['ouvers', 'ouver'], 'Règle 8 : <em>une porte ouverte</em> → <strong>ouvert</strong>.', 1),
   PH('Hier, il … ses affaires et partit.', 'prit', ['pris', 'prie'], 'Règle 8 : pas d\'auxiliaire, ce n\'est pas un participe : c\'est le verbe au passé simple, <strong>il prit</strong> (accord sujet/verbe).', 1),
   PH('Les enfants se sont …', 'amusés', ['amusé', 'amuser'], 'Avec <strong>être</strong> (verbe pronominal) : ici, accord avec le sujet, <strong>amusés</strong>.', 1),
+  /* v5 : ajouts pour arriver à une trentaine de questions */
+  PH("Les invités sont … à midi.", "arrivés", ["arrivé", "arrivées"], "Avec <em>être</em>, le participe s'accorde avec le sujet <em>les invités</em> : masculin pluriel.", 0),
+  PH("Ma mère a … un gâteau.", "préparé", ["préparée", "préparer"], "Avec <em>avoir</em>, le participe ne s'accorde pas avec le sujet : <strong>préparé</strong>.", 0),
+  PH("La porte est …", "fermée", ["fermé", "fermer"], "Avec <em>être</em> : accord avec <em>la porte</em>, <strong>fermée</strong>.", 0),
+  PH("Elles sont … de vacances.", "revenues", ["revenu", "revenus"], "Avec <em>être</em> : accord avec <em>elles</em>, féminin pluriel.", 0),
+  PH("Nous avons … un bon film.", "vu", ["vus", "vue"], "Avec <em>avoir</em> : pas d'accord avec le sujet.", 0),
+  PH("Le chat a … le lait.", "bu", ["bus", "but"], "Avec <em>avoir</em> : <strong>bu</strong> (une boisson <em>bue</em> : pas de lettre muette).", 0),
+  PH("Ils ont … la lettre.", "lu", ["lus", "lut"], "Avec <em>avoir</em> : pas d'accord ; une lettre <em>lue</em> : pas de lettre muette.", 0),
+  PH("Elle a … la vérité.", "dit", ["dite", "dis"], "Règle 8 : une chose <em>dite</em> → <strong>dit</strong>, avec un t. Avec <em>avoir</em> : pas d'accord avec le sujet.", 0),
+  PH("Mes sœurs ont … le bus.", "pris", ["prises", "pri"], "Avec <em>avoir</em> : pas d'accord avec <em>mes sœurs</em>. Règle 8 : une chose <em>prise</em> → <strong>pris</strong>.", 1),
+  PH("La lettre est …", "écrite", ["écrit", "écris"], "Avec <em>être</em> : accord avec <em>la lettre</em>. Règle 8 : <strong>écrite</strong>, avec un t.", 1),
+  PH("Il a … ses devoirs.", "fait", ["fais", "faits"], "Règle 8 : une chose <em>faite</em> → <strong>fait</strong>. Le COD est après : pas d'accord.", 1),
+  PH("La chanson qu'il a … est jolie.", "écrite", ["écrit", "écris"], "Le COD <em>qu'</em> (= la chanson) est placé avant <em>avoir</em> : accord, <strong>écrite</strong>.", 1),
+  PH("Les pommes ? Je les ai …", "cueillies", ["cueilli", "cueillis"], "Le COD <em>les</em> (= les pommes) est placé avant : accord, féminin pluriel.", 1),
+  PH("La fenêtre a été …", "ouverte", ["ouvert", "ouverts"], "<em>a été</em>, c'est le verbe <em>être</em> : accord avec <em>la fenêtre</em>.", 1),
+  PH("Lina s'est …", "réveillée", ["réveillé", "réveillés"], "Verbe pronominal : <em>Lina</em> s'est réveillée elle-même : accord, <strong>réveillée</strong>.", 1),
+  PH("La maison a été … en un an.", "construite", ["construit", "construits"], "Avec <em>a été</em> : accord avec <em>la maison</em>. Règle 8 : <strong>construite</strong>, avec un t.", 1),
 ];
 GEN.r9cm = genBanque(B_R9CM, 'Règles 8 et 9 : le participe passé');
 /* ============================================================
