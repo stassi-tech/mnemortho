@@ -6,7 +6,7 @@
     <meta name="description" content="Jeux gratuits pour mémoriser l'orthographe du français, les mots et les règles, du CE1 à la 3e." />
     <title>MNEMORTHO — L'orthographe à travers la mémoire</title>
     <meta name="theme-color" content="#9c7a4a" />
-    <!-- MNEMORTHO v12 : même ossature que MNEMOMATHS et MNEMOGRAM (bandeau, ambiances, comptes, scores, bilan) -->
+    <!-- MNEMORTHO v13 : même ossature que MNEMOMATHS et MNEMOGRAM (bandeau, ambiances, comptes, scores, bilan) -->
     <!-- v8 : installation comme une application (même méthode que Mnemart) : icône sur l'écran d'accueil,
          ouverture en plein écran sans la barre du navigateur. -->
     <link rel="manifest" href="manifest.json" />
@@ -15,7 +15,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="MNEMORTHO" />
-    <link rel="stylesheet" href="style.css?v=12" />
+    <link rel="stylesheet" href="style.css?v=13" />
     <!-- Comptes : même service Firebase que Mnemart (connexion par e-mail), chargé en « defer » comme dans Mnemart -->
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -136,7 +136,6 @@
               <figure class="artwork-card sentence-card" id="nat-sentence-card">
                 <p class="sentence mm-ardoise" id="nat-sentence"></p>
                 <button type="button" class="listen-button" id="nat-listen-button" title="Écouter la question">🔊 Écouter la question</button>
-                <div class="character-stage" id="nat-character-stage" aria-live="polite"></div>
               </figure>
             </div>
             <section class="answer-card" aria-label="Ta réponse">
@@ -150,6 +149,8 @@
                   <button type="button" class="primary-button" id="nat-next-button">Suivant →</button>
                 </div>
               </div>
+              <!-- v13 : les sorciers parlent ici, dans la marge, et non plus sur le tableau -->
+              <div class="character-stage" id="nat-character-stage" aria-live="polite"></div>
             </section>
           </div>
         </section>
@@ -310,6 +311,6 @@
       <div id="report-send" class="report-send no-print"></div>
     </div>
 
-    <script defer src="app.js?v=12"></script>
+    <script defer src="app.js?v=13"></script>
   </body>
 </html>
