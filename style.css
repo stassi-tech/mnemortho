@@ -1,5 +1,5 @@
 /* ============================================================
-   MNEMORTHO v22 — feuille de style
+   MNEMORTHO v23 — feuille de style
    Reprend l'interface de Mnemart (ambiance de base « Salon Renoir » : beige / bronze),
    bandeau fixe en haut, mosaïque floutée à l'accueil, grille de jeu en deux colonnes.
    ============================================================ */
@@ -1145,3 +1145,17 @@ body.lefty .quiz-grid > * { direction:ltr; }
 @media (hover:hover) { .mc-bouton-vert:hover { background:#fff; color:var(--accent-dark); border-color:var(--accent-dark); } }
 .mc-section .mes-donnees { margin-top:16px; }
 @media (max-width:560px) { .mc-card { padding:28px 18px; } .mc-grille { grid-template-columns:1fr; } }
+
+/* v23 : BILAN 2, LE TEST DE RAPIDITÉ — le mot en grand sur le tableau, une barre qui se vide, puis la case */
+.rapide-enonce { display:flex; flex-direction:column; align-items:center; gap:18px; width:100%; }
+.rapide-mot { font-size:2.6em; letter-spacing:.04em; color:#fff; }
+.rapide-trou { font-size:2em; }
+.rapide-barre { display:block; width:min(360px, 80%); height:8px; border-radius:4px; background:rgba(255,255,255,.18); overflow:hidden; }
+.rapide-barre span { display:block; height:100%; width:100%; background:#f2d36b; transform-origin:left; animation:rapideVide linear forwards; }
+@keyframes rapideVide { from { transform:scaleX(1); } to { transform:scaleX(0); } }
+#mm-zone.rapide-cache { visibility:hidden; }
+.rapide-choix { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 18px; margin:14px 0 4px; font-family:Arial,sans-serif; font-size:.95rem; }
+.rapide-choix-titre { width:100%; text-align:center; font-weight:700; }
+.rapide-choix label { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+.rapide-choix input { width:18px; height:18px; accent-color:var(--accent); }
+.rapide-enonce .mm-ecrit { font-size:2.2em; }

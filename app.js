@@ -1,4 +1,4 @@
-/* MNEMORTHO v22 — app.js (assemblé) */
+/* MNEMORTHO v23 — app.js (assemblé) */
 /* ============================================================
    MNEMORTHO — programme de l'application
    L'orthographe à travers la mémoire, du CE1 à la 3e.
@@ -54,8 +54,9 @@
    v19 : option gaucher (marge à gauche), dans 🎨, commune aux applications MNEMO.
    v20 : questions d'étymologie 4e – 3e reformulées par Stéphane (« Quel est le mot savant de la même famille ? »).
    v21 : la question sur « évêque » reprend la même forme.
-   v22 : Mon compte prend le même chemin que dans Mnemart (accueil du compte, paramètres techniques, personnalisation, fiche du joueur, scores). */
-const APP_VERSION = 'v22';
+   v22 : Mon compte prend le même chemin que dans Mnemart (accueil du compte, paramètres techniques, personnalisation, fiche du joueur, scores).
+   v23 : bilan 2 en orthographe lexicale, à chaque niveau : le test de rapidité (le mot s'affiche 2, 5 ou 10 secondes, puis on l'écrit de mémoire). */
+const APP_VERSION = 'v23';
 
 const $ = (id) => document.getElementById(id);
 const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -588,6 +589,8 @@ const PARCOURS = {
       consigne: `Écoute le mot, puis écris-le. Ce sont des mots qu'on rencontre tout le temps et qui sont difficiles à écrire : toujours, beaucoup, homme, temps, fenêtre… Après chaque mot, une petite explication t'aide à le retenir. <strong>Si tu te trompes, tu as droit à un deuxième essai.</strong>` },
     { jeu: 'ce-bilan-lex', mix: ['muette', 'familles', 'sons', 'histoire', 'homolex', 'motsce'], n: 14, titre: 'Tout sur l\'orthographe des mots', classes: ['ce'], bilan: true,
       consigne: `<strong>Bilan</strong> : tout ce que tu as appris sur l'orthographe des mots, mélangé. Quatorze questions, de plus en plus difficiles. ${regle}` },
+    { jeu: 'ce-rapide', rapide: 'ce', n: 20, titre: 'Le test de rapidité', classes: ['ce'], bilan: true,
+      consigne: '<strong>Bilan</strong> : un mot difficile, déjà étudié, s\'affiche sur le tableau, avec ses lettres difficiles en rouge. Regarde-le bien : au bout de quelques secondes, il disparaît, et tu dois l\'écrire de mémoire. Vingt mots. Choisis le temps d\'affichage : plus il est court, plus ta mémoire travaille ! <strong>Si tu te trompes, tu as droit à un deuxième essai</strong>, mais le mot ne revient pas : souviens-toi de son image.' },
     { jeu: 'ce-quiz-lex', quiz: 'ce-lexique', n: 12, titre: 'Quiz de cours : l\'orthographe des mots', classes: ['ce'], quizCours: true,
       consigne: '<strong>Quiz de cours</strong> : 12 questions tirées au hasard parmi les mots à connaître (lettre muette, famille, préfixe, suffixe, homophone…). Ce sont toujours les mêmes questions qui reviennent : à la fin, tu les sauras par cœur.' },
     { jeu: 'cm-affixes', gen: 'affixes', titre: 'Les préfixes et les suffixes qui changent l\'orthographe', classes: ['cm'],
@@ -604,6 +607,8 @@ const PARCOURS = {
       consigne: `Écoute le mot, puis écris-le : des mots invariables (cependant, lorsque, néanmoins…), des consonnes doubles, des mots venus du latin et du grec. Après chaque mot, une explication t'aide à le retenir. <strong>Si tu te trompes, tu as droit à un deuxième essai.</strong>` },
     { jeu: 'cm-bilan-lex', mix: ['affixes', 'latin', 'grec', 'doubles', 'homolex2', 'motscm'], n: 14, titre: 'Tout sur l\'orthographe des mots (CM)', classes: ['cm'], bilan: true,
       consigne: `<strong>Bilan</strong> : tout ce que tu as appris au CM sur l'orthographe des mots, mélangé. Quatorze questions, de plus en plus difficiles. ${regle}` },
+    { jeu: 'cm-rapide', rapide: 'cm', n: 20, titre: 'Le test de rapidité (CM)', classes: ['cm'], bilan: true,
+      consigne: '<strong>Bilan</strong> : un mot difficile, déjà étudié, s\'affiche sur le tableau, avec ses lettres difficiles en rouge. Regarde-le bien : au bout de quelques secondes, il disparaît, et tu dois l\'écrire de mémoire. Vingt mots. Choisis le temps d\'affichage : plus il est court, plus ta mémoire travaille ! <strong>Si tu te trompes, tu as droit à un deuxième essai</strong>, mais le mot ne revient pas : souviens-toi de son image.' },
     { jeu: 'cm-quiz-lex', quiz: 'cm-lexique', n: 12, titre: 'Quiz de cours : l\'orthographe des mots (CM)', classes: ['cm'], quizCours: true,
       consigne: '<strong>Quiz de cours</strong> : 12 questions tirées au hasard parmi ce qu\'il faut savoir (préfixes, suffixes, mots populaires et savants, latin et grec…). Ce sont toujours les mêmes questions qui reviennent.' },
     { jeu: '65-radicaux', gen: 'radicaux', titre: 'Les radicaux latins et grecs', classes: ['65'],
@@ -620,6 +625,8 @@ const PARCOURS = {
       consigne: `Écoute le mot, puis écris-le : accueillir, acquérir, rythme, parallèle, cauchemar, quatre-vingts… Après chaque mot, une explication t'aide à le retenir. <strong>Si tu te trompes, tu as droit à un deuxième essai.</strong>` },
     { jeu: '65-bilan-lex', mix: ['radicaux', 'suffixes', 'accents', 'paronymes', 'pluriels', 'mots65'], n: 14, titre: 'Tout sur l\'orthographe des mots (6e – 5e)', classes: ['65'], bilan: true,
       consigne: `<strong>Bilan</strong> : tout ce que tu as appris en 6e – 5e sur l'orthographe des mots, mélangé. Quatorze questions, de plus en plus difficiles. ${regle}` },
+    { jeu: '65-rapide', rapide: '65', n: 20, titre: 'Le test de rapidité (6e – 5e)', classes: ['65'], bilan: true,
+      consigne: '<strong>Bilan</strong> : un mot difficile, déjà étudié, s\'affiche sur le tableau, avec ses lettres difficiles en rouge. Regarde-le bien : au bout de quelques secondes, il disparaît, et tu dois l\'écrire de mémoire. Vingt mots. Choisis le temps d\'affichage : plus il est court, plus ta mémoire travaille ! <strong>Si tu te trompes, tu as droit à un deuxième essai</strong>, mais le mot ne revient pas : souviens-toi de son image.' },
     { jeu: '65-quiz-lex', quiz: '65-lexique', n: 12, titre: 'Quiz de cours : l\'orthographe des mots (6e – 5e)', classes: ['65'], quizCours: true,
       consigne: '<strong>Quiz de cours</strong> : 12 questions tirées au hasard parmi ce qu\'il faut savoir (radicaux, suffixes, accents, pluriels…). Ce sont toujours les mêmes questions qui reviennent.' },
     { jeu: '43-etymo', gen: 'etymo', titre: 'L\'étymologie : doublets et lettres étymologiques', classes: ['43'],
@@ -636,6 +643,8 @@ const PARCOURS = {
       consigne: `Écoute le mot, puis écris-le : accommoder, acquiescer, ressusciter, chrysanthème, asthme, quiproquo… Après chaque mot, une explication t'aide à le retenir. <strong>Si tu te trompes, tu as droit à un deuxième essai.</strong>` },
     { jeu: '43-bilan-lex', mix: ['etymo', 'prefixes', 'familles2', 'paronymes2', 'nombres', 'mots43'], n: 14, titre: 'Tout sur l\'orthographe des mots (4e – 3e)', classes: ['43'], bilan: true,
       consigne: `<strong>Bilan</strong> : tout ce que tu as appris en 4e – 3e sur l'orthographe des mots, mélangé. Quatorze questions, de plus en plus difficiles. ${regle}` },
+    { jeu: '43-rapide', rapide: '43', n: 20, titre: 'Le test de rapidité (4e – 3e)', classes: ['43'], bilan: true,
+      consigne: '<strong>Bilan</strong> : un mot difficile, déjà étudié, s\'affiche sur le tableau, avec ses lettres difficiles en rouge. Regarde-le bien : au bout de quelques secondes, il disparaît, et tu dois l\'écrire de mémoire. Vingt mots. Choisis le temps d\'affichage : plus il est court, plus ta mémoire travaille ! <strong>Si tu te trompes, tu as droit à un deuxième essai</strong>, mais le mot ne revient pas : souviens-toi de son image.' },
     { jeu: '43-quiz-lex', quiz: '43-lexique', n: 12, titre: 'Quiz de cours : l\'orthographe des mots (4e – 3e)', classes: ['43'], quizCours: true,
       consigne: '<strong>Quiz de cours</strong> : 12 questions tirées au hasard parmi ce qu\'il faut savoir (doublets, préfixes, paronymes, nombres…). Ce sont toujours les mêmes questions qui reviennent.' },
   ],
@@ -6309,6 +6318,7 @@ let currentGame = null;
 const game = { questions: [], index: 0, score: 0, essais: 0, fini: false, repondu: false, erreurs: [], parNotion: {} };
 function fabriqueQuestions(e) {
   if (e.quiz) return questionsQuiz(e.quiz, e.n || 12);
+  if (e.rapide) return questionsRapides(e);   /* v23 : le test de rapidité */
   const n = e.n || 10, ordre = e.mix ? shuffle(e.mix) : [e.gen], vus = new Set(), L = [];
   for (let k = 0; k < n; k += 1) {
     const p = n > 1 ? k / (n - 1) : 0, g = ordre[k % ordre.length];
@@ -6320,7 +6330,7 @@ function fabriqueQuestions(e) {
 }
 function openGame(e) {
   currentGame = e;
-  $('nat-ready-explanation').innerHTML = (e.consigne || '') + (e.corrige ? '' : LEGENDE_TABLEAU);
+  $('nat-ready-explanation').innerHTML = (e.consigne || '') + (e.rapide ? rapideChoixHtml() : '') + (e.corrige ? '' : LEGENDE_TABLEAU);
   $('nat-game-title').textContent = e.titreComplet || e.titre;
   showPanel('natures');
   $('nat-ready-screen').classList.remove('hidden');
@@ -6355,6 +6365,9 @@ function showQuestion() {
   nouvellesFleches();
   const q = game.questions[game.index];
   game.essais = 0; game.repondu = false;
+  clearTimeout(rapideMinuteur);
+  $('nat-listen-button').classList.remove('hidden');
+  $('mm-zone').classList.remove('rapide-cache');
   $('nat-sentence').innerHTML = `<span class="mm-enonce">${presenteTableau(nbspFr(q.enonce.replace(/^(?:Écris le mot que tu entends :|Quelle est la bonne écriture \?)<br>/, '')))}</span>${q.figure ? `<span class="mm-figure">${q.figure}</span>` : ''}`;
   clearTimeout(minuteurSorcier);
   $('nat-character-stage').innerHTML = '';
@@ -6366,17 +6379,16 @@ function showQuestion() {
   if (q.saisie && q.saisie.type === 'mot') {
     /* la dictée de mots : la voix dit le mot dans sa phrase ; on l'écrit, avec les lettres accentuées sous la case */
     z.innerHTML = `${champMot('mm-input', 'écris le mot ici')}<p id="mm-indice" class="mm-indice hidden" aria-live="polite"></p>
-      <button type="button" class="secondary-button mm-reecoute" id="mm-reecoute">🔊 Réécouter le mot</button>
+      ${q.rapide ? '' : '<button type="button" class="secondary-button mm-reecoute" id="mm-reecoute">🔊 Réécouter le mot</button>'}
       <button type="button" class="primary-button mm-valider" id="mm-valider">Valider ✓</button>`;
     const inp = $('mm-input');
     inp.value = '';
     brancheAccents(inp);
     const dis = () => { const prev = volumeLevel; if (!volumeLevel) volumeLevel = 3; speak(q.dire, 'femme', 'phrase'); volumeLevel = prev; };
-    $('mm-reecoute').addEventListener('click', dis);
+    $('mm-reecoute')?.addEventListener('click', dis);
     $('mm-input-form').addEventListener('submit', (ev) => { ev.preventDefault(); valideSaisie(); });
     $('mm-valider').addEventListener('click', valideSaisie);
-    setTimeout(dis, 350);
-    if (window.matchMedia('(hover:hover)').matches) setTimeout(() => inp.focus(), 50);
+    if (!q.rapide) { setTimeout(dis, 350); if (window.matchMedia('(hover:hover)').matches) setTimeout(() => inp.focus(), 50); }
   } else if (q.saisie) {
     z.innerHTML = `<form class="mm-saisie" id="mm-form" autocomplete="off"><input id="mm-input" name="mm-reponse-calcul" type="text" inputmode="${q.saisie.h || q.saisie.neg ? 'text' : 'decimal'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" aria-label="Ta réponse" placeholder="${q.saisie.h ? '15 h 45' : '?'}" />${q.saisie.unite ? `<span class="mm-unite">${q.saisie.unite}</span>` : ''}</form>
       <p id="mm-indice" class="mm-indice hidden" aria-live="polite"></p>
@@ -6409,6 +6421,7 @@ function showQuestion() {
     z.querySelectorAll('.nature-button').forEach((b) => b.addEventListener('click', () => valideChoix(b.dataset.v, b)));
   }
   updateProgress();
+  if (q.rapide) rapideMontre(q);   /* v23 : le mot s'affiche quelques secondes, puis disparaît */
 }
 function montreIndice(t) { const el = $('mm-indice'); if (!el) return; el.innerHTML = t; el.classList.remove('hidden'); }
 function valideSaisie() {
@@ -6421,7 +6434,7 @@ function valideSaisie() {
     erreur(brut);
     inp.classList.remove('secoue'); void inp.offsetWidth; inp.classList.add('secoue');
     if (game.essais >= 2) { inp.value = q.saisie.bonnes[0]; inp.classList.add('montree'); repondu(false); }
-    else { montreIndice(`Ce n'est pas « <strong>${esc(brut)}</strong> ». Écoute encore le mot, et réessaie !`); inp.select(); }
+    else { montreIndice(q.rapide ? `Ce n'est pas « <strong>${esc(brut)}</strong> ». Revois le mot dans ta tête, et réessaie !` : `Ce n'est pas « <strong>${esc(brut)}</strong> ». Écoute encore le mot, et réessaie !`); inp.select(); }
     return;
   }
   const val = q.saisie.type === 'minutes' ? lisMinutes(brut) : lisNombre(brut);
@@ -7683,6 +7696,59 @@ function parleExplication(texte, enchaine = false, cible = null) {
     speak(dit, 'femme', 'phrase', enchaine, aDessiner.length ? () => { if (tour === tourFleches) aDessiner.forEach((f) => dessineFleche(f, cible)); } : null);
     enchaine = true;
   });
+}
+/* ============================================================
+   v23 : BILAN 2 — LE TEST DE RAPIDITÉ (orthographe lexicale, à chaque niveau)
+   Idée de Stéphane : un mot difficile, déjà étudié dans « Les mots à retenir », s'affiche sur le tableau avec
+   ses lettres difficiles en rouge, pendant 2, 5 ou 10 secondes (au choix), puis il disparaît : l'élève doit
+   le réécrire de mémoire. Pourquoi : on photographie le mot d'un coup d'œil, comme en lisant, et c'est cette
+   image qu'on retrouve en écrivant. Plus le temps est court, plus la mémoire visuelle travaille.
+   Une partie : 20 mots, d'abord les plus difficiles. Deux essais, comme ailleurs ; le mot ne revient pas
+   entre les deux : il faut s'en souvenir.
+   ============================================================ */
+const RAPIDE_BANQUES = { ce: () => B_MOTSCE, cm: () => B_MOTSCM, 65: () => B_MOTS65, 43: () => B_MOTS43 };
+let rapideDuree = 5;
+try { const d = Number(localStorage.getItem('mnemortho-rapide')); if ([2, 5, 10].includes(d)) rapideDuree = d; } catch (e) {}
+let rapideMinuteur = null;
+
+/* les 20 mots : les mots marqués « difficiles » d'abord, puis ceux qui ont le plus de lettres en rouge */
+function questionsRapides(e) {
+  const B = RAPIDE_BANQUES[e.rapide]().filter((x) => !/\s/.test(x.r));
+  const rouges = (x) => (motEnRouge(x.r, { lexique: true, explication: x.e }).match(/lettre-rouge/g) || []).length;
+  const tri = shuffle(B).sort((a, b) => (b.n || 0) - (a.n || 0) || rouges(b) - rouges(a));
+  const choisis = shuffle(tri.slice(0, Math.min(B.length, 32))).slice(0, e.n || 20);
+  return choisis.map((x) => ({
+    rapide: true, enonce: '', rep: x.r, explication: x.e, oral: x.o, notion: 'Le test de rapidité',
+    court: x.r, saisie: { type: 'mot', bonnes: [x.r, ...(x.aussi || [])] }, dire: x.r,
+  }));
+}
+
+/* le choix du temps, sur l'écran « Ce jeu t'attend » */
+function rapideChoixHtml() {
+  return `<span class="rapide-choix" role="radiogroup" aria-label="Temps d'affichage du mot"><span class="rapide-choix-titre">Le mot reste affiché :</span>${[2, 5, 10].map((d) => `<label><input type="radio" name="rapide-duree" value="${d}"${d === rapideDuree ? ' checked' : ''} /><span>${d} secondes</span></label>`).join('')}</span>`;
+}
+document.addEventListener('change', (ev) => {
+  if (ev.target.name !== 'rapide-duree') return;
+  rapideDuree = Number(ev.target.value);
+  try { localStorage.setItem('mnemortho-rapide', String(rapideDuree)); } catch (e) {}
+});
+
+/* la question : le mot s'affiche, une barre se vide, puis le mot disparaît et la case apparaît */
+function rapideMontre(q) {
+  clearTimeout(rapideMinuteur);
+  const z = $('mm-zone');
+  z.classList.add('rapide-cache');
+  $('nat-listen-button').classList.add('hidden');
+  $('nat-instruction').textContent = 'Regarde bien le mot !';
+  $('nat-sentence').innerHTML = `<span class="mm-enonce rapide-enonce"><span class="rapide-mot">${motEnRouge(q.rep, { lexique: true, explication: q.explication })}</span><span class="rapide-barre"><span style="animation-duration:${rapideDuree}s"></span></span></span>`;
+  rapideMinuteur = setTimeout(() => {
+    if (game.questions[game.index] !== q || game.repondu) return;
+    $('nat-sentence').innerHTML = '<span class="mm-enonce rapide-enonce"><span class="mm-trou rapide-trou">…</span></span>';
+    $('nat-instruction').textContent = 'Écris le mot de mémoire :';
+    z.classList.remove('rapide-cache');
+    const inp = $('mm-input');
+    if (inp) setTimeout(() => inp.focus(), 30);
+  }, rapideDuree * 1000);
 }
 
 /* ------------------------------------------------------------
