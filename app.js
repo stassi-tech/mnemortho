@@ -1,4 +1,4 @@
-/* MNEMORTHO v10 — app.js (assemblé) */
+/* MNEMORTHO v12 — app.js (assemblé) */
 /* ============================================================
    MNEMORTHO — programme de l'application
    L'orthographe à travers la mémoire, du CE1 à la 3e.
@@ -34,8 +34,13 @@
    v9 : les explications des exercices d'orthographe lexicale du CE, du CM et de 6e – 5e réécrites en phrases, avec
         le vocabulaire à retenir (radical, préfixe, suffixe, étymologie, famille de mots, homophone).
    v10 : trente-cinq dessins associatifs sur le tableau (la forêt sous son accent, la trompe de l'éléphant en ph,
-        la queue du chat en t…), qui attachent au mot sa lettre difficile. */
-const APP_VERSION = 'v10';
+        la queue du chat en t…), qui attachent au mot sa lettre difficile.
+   v11 : lettres muettes : le mot cité entre guillemets, et la lettre muette en rouge dans tous les mots de la famille
+        (« tar(d) », « tar(d)er », « en retar(d) ») ; les mots cités dans les explications en jaune.
+   v12 : sur le tableau, trois signes seulement : tout en blanc, les mots cités entre guillemets, le jaune réservé aux
+        mots du cours (radical, préfixe, famille…, les notions des quiz), le rouge aux lettres difficiles ; une
+        légende le rappelle sous la consigne de chaque exercice. */
+const APP_VERSION = 'v12';
 
 const $ = (id) => document.getElementById(id);
 const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -954,7 +959,7 @@ const MUETTES = [
   ['chat', 't', 'chatte, chaton', 'La souris a peur du'],
   ['long', 'g', 'longue, longueur', 'Le serpent est très'],
   ['rond', 'd', 'ronde, arrondir', 'Le ballon est'],
-  ['vert', 't', 'verte, verdure', 'Le pré est'],
+  ['vert', 't', 'verte', 'Le pré est'],
   ['lent', 't', 'lente, lentement', 'L\'escargot est'],
   ['saut', 't', 'sauter, sauteur', 'Le kangourou fait un grand'],
   ['chaud', 'd', 'chaude, chaudière', 'En été, il fait'],
@@ -969,7 +974,7 @@ const MUETTES = [
   ['fruit', 't', 'fruitier', 'La pomme est un'],
   ['toit', 't', 'toiture', 'Le chat dort sur le'],
   ['galop', 'p', 'galoper', 'Le cheval part au'],
-  ['sirop', 'p', 'siroter', 'Je bois de l\'eau avec du'],
+  ['sirop', 'p', 'sirupeux', 'Je bois de l\'eau avec du', 1],
   ['drap', 'p', 'draper, drapeau', 'Je dors sous un'],
   ['repos', 's', 'reposer, se reposer', 'Après le sport, c\'est l\'heure du'],
   ['tapis', 's', 'tapisser, tapisserie', 'Le chien dort sur le'],
@@ -983,12 +988,21 @@ const MUETTES = [
   ['rang', 'g', 'ranger, rangée', 'Les élèves se mettent en', 1],
   ['sang', 'g', 'sanguin, saigner', 'Le cœur pompe le', 1],
   ['plomb', 'b', 'plombier', 'Ce bateau est lourd comme du', 1],
-  ['souris', 's', 'souriceau', 'Le chat attrape la', 1],
+  ['gris', 's', 'grise, grisaille', 'Le ciel est tout', 1],
   ['dos', 's', 'dossier, adosser', 'Il porte son sac sur le', 1],
   ['bond', 'd', 'bondir', 'Le tigre fait un', 1],
   ['éclat', 't', 'éclater', 'Le diamant brille d\'un bel', 1],
 ];
 const AUTRES_MUETTES = ['d', 't', 's', 'p', 'g', 'x'];
+/* v11 : dans un mot de la famille, la lettre muette (devenue sonore) en rouge : tar[d]er, en retar[d] */
+function rougitMuette(w, m, l) {
+  const R = `<b class="lettre-rouge">${l}</b>`;
+  const k = w.indexOf(m);
+  if (k >= 0) return w.slice(0, k + m.length - 1) + R + w.slice(k + m.length);
+  const pref = m.slice(0, -1), p = w.indexOf(pref.slice(0, Math.max(2, pref.length - 1)));
+  if (p >= 0) { const j = w.indexOf(l, p + 1); if (j >= 0) return w.slice(0, j) + R + w.slice(j + 1); }
+  return w;
+}
 const B_MUETTE = MUETTES.map(([m, l, fam, ph, dur]) => {
   const pref = m.slice(0, -1), faux = shuffle(AUTRES_MUETTES.filter((x) => x !== l)).slice(0, 2);
   const mot = m;
@@ -996,7 +1010,8 @@ const B_MUETTE = MUETTES.map(([m, l, fam, ph, dur]) => {
     q: `${ph} <strong>${pref}…</strong><br><span class="mm-aide">Quelle lettre muette termine ce mot ?${dur ? '' : ` Pense à : <em>${fam.split(', ')[0]}</em>.`}</span>`,
     v: `${ph} ${mot}. Quelle lettre muette termine le mot ${m} ?${dur ? '' : ` Pense à : ${fam.split(', ')[0]}.`}`,
     r: l, f: faux, n: dur ? 1 : 0,
-    e: `Le mot <strong>${m}</strong> se termine par une lettre muette : le <b class="lettre-rouge">${l}</b>, qu'on écrit mais qu'on n'entend pas. Pour la trouver, on cherche un mot de la même famille, qui a le même radical : dans <em>${fam}</em>, on entend le ${l}.`,   /* v9 : rédigé avec le vocabulaire (lettre muette, famille, radical) */
+    /* v11 : le mot cité entre guillemets, en jaune, et la lettre muette en rouge dans tous les mots de la famille */
+    e: `Le mot « <strong>${rougitMuette(m, m, l)}</strong> » se termine par une lettre muette : le <b class="lettre-rouge">${l}</b>, qu'on écrit mais qu'on n'entend pas. Pour la trouver, on cherche un mot de la même famille, qui a le même radical : dans ${fam.split(', ').map((w) => `« <strong>${rougitMuette(w, m, l)}</strong> »`).join(' et ')}, on entend le <b class="lettre-rouge">${l}</b>.`,
   };
 });
 GEN.muette = genBanque(B_MUETTE, 'La lettre muette à la fin du mot');
@@ -4373,7 +4388,7 @@ function fabriqueQuestions(e) {
 }
 function openGame(e) {
   currentGame = e;
-  $('nat-ready-explanation').innerHTML = e.consigne || '';
+  $('nat-ready-explanation').innerHTML = (e.consigne || '') + (e.corrige ? '' : LEGENDE_TABLEAU);
   $('nat-game-title').textContent = e.titreComplet || e.titre;
   showPanel('natures');
   $('nat-ready-screen').classList.remove('hidden');
@@ -4407,7 +4422,7 @@ function showQuestion() {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   const q = game.questions[game.index];
   game.essais = 0; game.repondu = false;
-  $('nat-sentence').innerHTML = `<span class="mm-enonce">${nbspFr(q.enonce.replace(/^(?:Écris le mot que tu entends :|Quelle est la bonne écriture \?)<br>/, ''))}</span>${q.figure ? `<span class="mm-figure">${q.figure}</span>` : ''}`;
+  $('nat-sentence').innerHTML = `<span class="mm-enonce">${presenteTableau(nbspFr(q.enonce.replace(/^(?:Écris le mot que tu entends :|Quelle est la bonne écriture \?)<br>/, '')))}</span>${q.figure ? `<span class="mm-figure">${q.figure}</span>` : ''}`;
   clearTimeout(minuteurSorcier);
   $('nat-character-stage').innerHTML = '';
   $('nat-character-stage').classList.remove('part');
@@ -4536,7 +4551,7 @@ function repondu(juste) {
   ecritSurTableau(q);   /* v7 : le mot s'écrit sur le tableau, lettres difficiles en rouge */
   /* v7 : l'explication s'écrit sur le tableau, en grand, et non plus dans le petit encart */
   const img = imageDuMot(q);   /* v8 : une image pour retenir le mot, s'il y en a une */
-  $('nat-sentence').insertAdjacentHTML('beforeend', `<span class="mm-explic-tableau">${img ? `<span class="mm-image-mot">${img}</span>` : ''}${surligneTermes(nbspFr(q.explication))}</span>`);
+  $('nat-sentence').insertAdjacentHTML('beforeend', `<span class="mm-explic-tableau">${img ? `<span class="mm-image-mot">${img}</span>` : ''}${presenteTableau(nbspFr(q.explication))}</span>`);
   $('nat-correction-details').innerHTML = '';
   $('nat-correction').classList.remove('hidden');
   $('nat-verdict-square').className = `verdict-square ${juste ? (game.essais === 0 ? 'correct' : 'half') : 'wrong'}`;
@@ -5392,12 +5407,35 @@ function ecritSurTableau(q) {
    dans la réponse comme dans l'explication, pour que l'élève voie bien le lien entre la question et la réponse */
 const TERMES = /(?<![\p{L}])(radicaux|radical|préfixes|préfixe|suffixes|suffixe|familles de mots|famille de mots|familles|famille|dérivation|dérivés|dérivé|étymologie|homophones|homophone|paronymes|paronyme|doublets|doublet|mot populaire|mot savant|mots savants|onomatopées|onomatopée|lettres muettes|lettre muette|mots invariables|mot invariable)(?![\p{L}])/giu;
 function surligneTermes(html) {
-  let fort = 0;
+  let rouge = 0;
   return String(html).split(/(<[^>]+>)/).map((x) => {
-    if (x.startsWith('<')) { if (/^<(strong|b)\b/i.test(x)) fort += 1; else if (/^<\/(strong|b)>/i.test(x)) fort = Math.max(0, fort - 1); return x; }
-    return fort ? x : x.replace(TERMES, '<strong class="terme">$1</strong>');
+    if (x.startsWith('<')) { if (/^<b\b/i.test(x)) rouge += 1; else if (/^<\/b>/i.test(x)) rouge = Math.max(0, rouge - 1); return x; }
+    return rouge ? x : x.replace(TERMES, '<strong class="terme">$1</strong>');
   }).join('');
 }
+/* v12 : SUR LE TABLEAU, TROIS SIGNES SEULEMENT
+   - le blanc pour tout le texte ;
+   - les guillemets pour tout mot ou morceau de mot cité (« froid », le préfixe « re ») ;
+   - le jaune pour les mots du cours (radical, préfixe, famille…), qu'il faut savoir définir : ils reviennent dans les quiz ;
+   - le rouge pour les lettres difficiles.
+   Les mots qui étaient en gras ou en italique dans les textes sont donc mis entre guillemets, en blanc. */
+const TERME_SEUL = new RegExp(`^(?:${TERMES.source.replace(/^\(\?<!\[\\p\{L\}\]\)\(/, '').replace(/\)\(\?!\[\\p\{L\}\]\)$/, '')})$`, 'iu');
+function guillemette(html) {
+  return String(html).replace(/(«\s*)?<(strong|em)>((?:(?!<\/?(?:strong|em)\b).)*?)<\/\2>(\s*»)?/g, (tout, av, balise, x, ap, pos, src) => {
+    if (x.includes('…')) return tout;                       /* la case à remplir reste telle quelle */
+    const avant = src[pos - 1] || '', apres = src[pos + tout.length] || '';
+    if (!av && !ap && (/\p{L}/u.test(avant) || /\p{L}/u.test(apres))) return x;   /* un morceau à l'intérieur d'un mot (é-dent-é) */
+    if (av || ap) return `${av || ''}${x}${ap || ''}`;     /* déjà entre guillemets */
+    const texte = x.replace(/<[^>]+>/g, '').trim();
+    if (!texte) return tout;
+    if (TERME_SEUL.test(texte)) return x;                   /* un mot du cours : il sera en jaune */
+    if (/^[\s,;.:!?()]+$/.test(texte)) return x;
+    /* une liste de mots cités : chacun entre guillemets */
+    return x.split(/(,\s+|\s+;\s+|\s+et\s+)/).map((m, k) => (k % 2 ? m : (m.trim() ? `« ${m.trim()} »` : m))).join('');
+  });
+}
+function presenteTableau(html) { return surligneTermes(guillemette(html)); }
+const LEGENDE_TABLEAU = '<p class="legende-tableau">Sur le tableau : les mots et les morceaux de mots étudiés sont <strong>« entre guillemets »</strong> ; les lettres difficiles sont en <b class="lettre-rouge">rouge</b> ; les mots du cours sont en <span class="terme">jaune</span> : ce sont les notions à savoir définir, qui reviennent dans les quiz de cours.</p>';
 /* ============================================================
    v8 : LES IMAGES POUR RETENIR L'ORTHOGRAPHE D'UN MOT
    Une petite image associe le mot à sa lettre difficile (le hibou perché sur un H…).
@@ -5442,8 +5480,8 @@ function imageDuMot(q) {
   /* on cherche l'image du mot : le champ img, la réponse, ou le premier mot en gras de l'explication
      (« Le mot <strong>bavard</strong>… », « On écrit <strong>bateau</strong>… ») */
   const cles = [q.img, String(q.rep || '').toLowerCase()];
-  const m = String(q.explication || '').match(/<strong>([^<]{2,20})<\/strong>/);
-  if (m) cles.push(m[1].toLowerCase());
+  const m = String(q.explication || '').match(/<strong>(.*?)<\/strong>/);
+  if (m) cles.push(m[1].replace(/<[^>]+>/g, '').toLowerCase());
   for (const c of cles) if (c && IMAGES_MOTS[c]) return IMAGES_MOTS[c];
   return '';
 }

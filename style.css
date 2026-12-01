@@ -1,5 +1,5 @@
 /* ============================================================
-   MNEMORTHO v10 — feuille de style
+   MNEMORTHO v12 — feuille de style
    Reprend l'interface de Mnemart (ambiance de base « Salon Renoir » : beige / bronze),
    bandeau fixe en haut, mosaïque floutée à l'accueil, grille de jeu en deux colonnes.
    ============================================================ */
@@ -1083,3 +1083,20 @@ body[data-ambiance] .home-mode-button .desc { color:inherit; opacity:.85; }
 @media (max-width:640px) { .mm-image-mot { float:none; display:block; margin:0 auto 10px; width:150px; } }
 /* v9 : une partie de mot (« t » de tricot, « am » de lampe) se colle dans le mot, sans espace ni soulignement */
 .mm-ecrit.colle { margin:0; padding:0; border-bottom:none; }
+/* v11 : les mots cités dans l'explication s'écrivent en jaune, comme dans la question (et plus en saumon) */
+.mm-explic-tableau em { color:#ffe066; }
+
+/* v12 : sur le tableau, trois signes seulement : le blanc pour le texte, le jaune pour les mots du cours,
+   le rouge pour les lettres difficiles ; les mots cités sont entre guillemets (plus de bleu ni de saumon) */
+.mm-enonce strong, .mm-enonce em, .mm-aide, .mm-aide em, .mm-dictee { color:#fff; }
+.mm-enonce em { font-style:normal; }
+.mm-cours { color:#e8e8e8; }
+.mm-explic-tableau { color:#fff; }
+.mm-explic-tableau strong, .mm-explic-tableau em { color:#fff; font-style:normal; }
+.mm-explic-tableau .terme, .mm-enonce .terme, .mm-ecrit .terme, .terme { color:#ffe066 !important; font-weight:700; }
+.mm-explic-tableau .lettre-rouge, .mm-enonce .lettre-rouge { color:#ff1f1f !important; }
+.co-titre { color:#fff; }
+.co-source { color:#e8e8e8; }
+/* la légende des couleurs, sous la consigne de chaque exercice */
+.legende-tableau { margin-top:14px; padding:10px 14px; border-radius:8px; background:#22352b; color:#fff; font-size:.92em; line-height:1.5; }
+.legende-tableau strong { color:#fff; }
