@@ -1,5 +1,5 @@
 /* ============================================================
-   MNEMORTHO v18 — feuille de style
+   MNEMORTHO v19 — feuille de style
    Reprend l'interface de Mnemart (ambiance de base « Salon Renoir » : beige / bronze),
    bandeau fixe en haut, mosaïque floutée à l'accueil, grille de jeu en deux colonnes.
    ============================================================ */
@@ -1114,3 +1114,8 @@ body[data-ambiance] .home-mode-button .desc { color:inherit; opacity:.85; }
 #nat-sentence svg.mm-fleches { position:absolute; left:0; top:0; pointer-events:none; overflow:visible; z-index:3; }
 #nat-sentence .mm-fleche { fill:none; stroke:#ff3b3b; stroke-width:3.5; stroke-linecap:round; stroke-dasharray:600; stroke-dashoffset:600; animation:mm-trace .7s ease-out forwards; filter:drop-shadow(0 0 2px rgba(0,0,0,.6)); }
 @keyframes mm-trace { to { stroke-dashoffset:0; } }
+
+/* v19 : gaucher : la marge passe à gauche du tableau (on inverse l'ordre des colonnes, sans toucher à leurs largeurs) */
+body.lefty .quiz-grid { direction:rtl; }
+body.lefty .quiz-grid > * { direction:ltr; }
+.lateralite-titre { margin-top:10px; padding-top:8px; border-top:1px solid rgba(0,0,0,.12); }

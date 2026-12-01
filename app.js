@@ -1,4 +1,4 @@
-/* MNEMORTHO v18 — app.js (assemblé) */
+/* MNEMORTHO v19 — app.js (assemblé) */
 /* ============================================================
    MNEMORTHO — programme de l'application
    L'orthographe à travers la mémoire, du CE1 à la 3e.
@@ -50,8 +50,9 @@
    v16 : pas de rouge quand la question porte sur le sens ou la formation du mot (famille, radical, contraire…) ;
         pas de guillemets sur une lettre du titre coupée par le trou (« la m…son »).
    v17 : quiz de cours : la réponse (une notion) n'est jamais en rouge, elle est en jaune, et séparée du mot d'avant.
-   v18 : la voix explique en phrases toutes les explications d'orthographe lexicale de 4e – 3e (synonyme : pourquoi les deux y…). */
-const APP_VERSION = 'v18';
+   v18 : la voix explique en phrases toutes les explications d'orthographe lexicale de 4e – 3e (synonyme : pourquoi les deux y…).
+   v19 : option gaucher (marge à gauche), dans 🎨, commune aux applications MNEMO. */
+const APP_VERSION = 'v19';
 
 const $ = (id) => document.getElementById(id);
 const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -7748,6 +7749,21 @@ document.querySelectorAll('input[name="ambiance"]').forEach((r) => r.addEventLis
   ambiance = r.value; applyAmbiance(ambiance);
   try { localStorage.setItem('mnemortho-ambiance', ambiance); } catch (e) {}
 }));
+/* v19 : DROITIER OU GAUCHER (comme dans MNEMART) — la marge (consigne, réponses, sorciers) passe à droite ou à gauche
+   du tableau. Pourquoi : un gaucher qui touche l'écran ou tient la souris de la main gauche ne doit pas cacher le
+   tableau avec son bras. Le choix est gardé sur l'appareil, sous le même nom pour MNEMOGRAM, MNEMOMATHS,
+   MNEMOSCIENCES et MNEMORTHO (même site) : il suffit de le régler une fois. */
+function applyLateralite(gaucher) { document.body.classList.toggle('lefty', !!gaucher); }
+let gaucher = false; try { gaucher = localStorage.getItem('handedness') === 'lefty'; } catch (e) {}
+applyLateralite(gaucher);
+document.querySelectorAll('input[name="lateralite"]').forEach((r) => {
+  r.checked = (r.value === 'gauche') === gaucher;
+  r.addEventListener('change', () => {
+    if (!r.checked) return;
+    gaucher = r.value === 'gauche'; applyLateralite(gaucher);
+    try { localStorage.setItem('handedness', gaucher ? 'lefty' : 'righty'); } catch (e) {}
+  });
+});
 document.addEventListener('click', (e) => { const p = $('ambiance-picker'); if (!p.classList.contains('hidden') && !p.contains(e.target) && e.target.id !== 'global-ambiance-button') p.classList.add('hidden'); });
 ['mentions-modal', 'contact-modal', 'info-modal'].forEach((id) => {
   $(id).addEventListener('click', (e) => { if (e.target.id === id || e.target.closest('[data-close]')) $(id).classList.add('hidden'); });
