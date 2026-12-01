@@ -1,4 +1,4 @@
-/* MNEMORTHO v13 — app.js (assemblé) */
+/* MNEMORTHO v15 — app.js (assemblé) */
 /* ============================================================
    MNEMORTHO — programme de l'application
    L'orthographe à travers la mémoire, du CE1 à la 3e.
@@ -43,8 +43,11 @@
    v13 : dans l'explication, les mêmes lettres rouges que sur le mot du tableau (dans le mot, sa famille, le morceau
         étudié) ; les lettres citées entre guillemets (le « h ») ; guillemets insécables (jamais seuls en bout de ligne) ;
         la voix ne lit plus les guillemets ; « orthographe lexicale » au lieu d'« écriture » ; poisson/poison : paronymes ;
-        les sorciers parlent dans la marge de droite, plus sur le tableau. */
-const APP_VERSION = 'v13';
+        les sorciers parlent dans la marge de droite, plus sur le tableau.
+   v14 : la voix ne coupe plus les mots dont un morceau est en gras ou en rouge (« lait-ier » : elle lisait « lai… t… ier »).
+   v15 : la voix a sa propre version des explications d'orthographe lexicale, en phrases (CE pour commencer) ;
+        au tableau, les mots donnés en exemple après « : » ou « comme dans » reçoivent leurs guillemets. */
+const APP_VERSION = 'v15';
 
 const $ = (id) => document.getElementById(id);
 const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -406,6 +409,7 @@ const VOICE_STYLES = {
    (-oser, -tion, ad-), les crochets des sons ([è]) et les flèches, avant de lui donner le texte */
 function lisibleParLaVoix(t) {
   return String(t || '')
+    .replace(/<\/?(?:strong|em|b|i|u|span|mark|sup|sub|small)\b[^>]*>/gi, '')   /* v14 : une balise dans un mot ne le coupe pas */
     .replace(/(^|[\s(«"'/,;:])-(?=\p{L})/gu, '$1')
     .replace(/\s*[«»“”]\s*/g, ' ')   /* v13 : les guillemets ne se disent pas ; certaines voix lisaient mal le mot cité */
     .replace(/(\p{L})-(?=[\s,.;:!?)»/]|$)/gu, '$1')
@@ -438,7 +442,9 @@ if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
 const UNITES_DITES = { mm: 'millimètres', cm: 'centimètres', dm: 'décimètres', m: 'mètres', dam: 'décamètres', hm: 'hectomètres', km: 'kilomètres', mg: 'milligrammes', cg: 'centigrammes', dg: 'décigrammes', g: 'grammes', dag: 'décagrammes', hg: 'hectogrammes', kg: 'kilogrammes', mL: 'millilitres', cL: 'centilitres', dL: 'décilitres', L: 'litres', daL: 'décalitres', hL: 'hectolitres', kL: 'kilolitres', min: 'minutes', s: 'secondes', V: 'volts' };
 const UNITES_RE = '(?:dam|daL|dag|hm|hg|hL|kL|km|kg|mm|mg|mL|cm|cg|cL|dm|dg|dL|min|m|g|L|s|V)';
 function voixMaths(t) {
-  let s = String(t || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/[  ]/g, ' ');
+  /* v14 : une balise de mise en forme (gras, rouge…) collée dans un mot (« <strong>lait</strong>ier ») ne doit pas le couper :
+     on l'enlève sans mettre d'espace, sinon la voix lisait « lait… ier » en morceaux. Les balises de bloc (br, p, div…) restent des pauses. */
+  let s = String(t || '').replace(/<\/?(?:strong|em|b|i|u|span|mark|sup|sub|small)\b[^>]*>/gi, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/[  ]/g, ' ');
   s = s.replace(/(\d) (?=\d{3}\b)/g, '$1');
   /* MNEMORTHO : les degrés, et les flèches des chaînes (« herbe → lapin ») lues comme une pause */
   s = s.replace(/(\d+(?:,\d+)?) ?°C/g, (m, n) => `${n} degré${n === '1' || n === '0' ? '' : 's'}`).replace(/°C/g, 'degrés').replace(/→/g, ', ');                     /* 3 452 → 3452 : la voix lit le nombre entier */
@@ -935,7 +941,7 @@ function genBanque(B, notion) {
   };
 }
 function depuisBanque(x, notion) {
-  const base = { enonce: x.q, explication: x.e, notion, voix: x.v, img: x.img, court: x.q.replace(/<[^>]+>/g, '').slice(0, 90) };
+  const base = { enonce: x.q, explication: x.e, oral: x.o, notion, voix: x.v, img: x.img, court: x.q.replace(/<[^>]+>/g, '').slice(0, 90) };
   if (x.mot) return { ...base, saisie: { type: 'mot', bonnes: [x.r, ...(x.aussi || [])] }, dire: x.dire, rep: x.r };
   if (typeof x.r === 'number') return { ...base, saisie: { type: 'nombre', bonne: x.r, unite: x.u, neg: x.r < 0, tol: x.tol }, rep: `${fmtN(x.r)}${x.u ? ` ${x.u}` : ''}` };
   return { ...base, choix: shuffle([x.r, ...x.f]).map((v) => ({ v, html: v })), bonne: x.r, rep: x.r };
@@ -1016,6 +1022,7 @@ const B_MUETTE = MUETTES.map(([m, l, fam, ph, dur]) => {
     q: `${ph} <strong>${pref}…</strong><br><span class="mm-aide">Quelle lettre muette termine ce mot ?${dur ? '' : ` Pense à : <em>${fam.split(', ')[0]}</em>.`}</span>`,
     v: `${ph} ${mot}. Quelle lettre muette termine le mot ${m} ?${dur ? '' : ` Pense à : ${fam.split(', ')[0]}.`}`,
     r: l, f: faux, n: dur ? 1 : 0,
+    o: `Le mot ${m} se termine par une lettre muette, le ${l} : on l'écrit, mais on ne l'entend pas. Pour la trouver, on cherche un mot de la même famille, qui a le même radical. Dans ${fam.split(', ').join(', ou dans ')}, on entend bien le ${l}. C'est pour cela qu'on écrit ${m} avec un ${l} à la fin.`,
     /* v11 : le mot cité entre guillemets, en jaune, et la lettre muette en rouge dans tous les mots de la famille */
     e: `Le mot « <strong>${rougitMuette(m, m, l)}</strong> » se termine par une lettre muette : le <b class="lettre-rouge">${l}</b>, qu'on écrit mais qu'on n'entend pas. Pour la trouver, on cherche un mot de la même famille, qui a le même radical : dans ${fam.split(', ').map((w) => `« <strong>${rougitMuette(w, m, l)}</strong> »`).join(' et ')}, on entend le <b class="lettre-rouge">${l}</b>.`,
   };
@@ -5539,6 +5546,225 @@ reexplique('43', 3, [
   `Marius promet ce qu'il fera toujours, à l'avenir. Remplace « je » par « nous » : on dirait « nous penserons ». C'est le futur, et avec « je », on écrit « ai » : je penser<strong>ai</strong>.`,
 ]);
 /* ============================================================
+   v15 : LA VOIX A SA PROPRE VERSION DE L'EXPLICATION (CE1 – CE2, orthographe lexicale)
+   Pourquoi : le tableau peut montrer une formule (« le radical pomm + le suffixe ier = pommier ») ; l'œil la comprend.
+   Mais lue à voix haute, elle devient une suite de notes. La voix dit donc la même chose en phrases complètes,
+   comme un professeur qui explique à l'oral. Le texte du tableau ne change pas.
+   ============================================================ */
+function oral(B, L) { if (L.length !== B.length && typeof REECRIT_ECARTS !== 'undefined') REECRIT_ECARTS.push(`oral : ${B.length} questions, ${L.length} phrases : ${String(L[0]).slice(0, 40)}`); L.forEach((o, k) => { if (o && B[k]) B[k].o = o; }); }
+
+oral(B_FAMILLES, [
+  "Dent, dentiste, dentier et dentifrice sont des mots de la même famille, parce qu'ils ont le même radical : dent. Et c'est grâce à eux qu'on sait que le mot dent se termine par un t, qu'on n'entend pas.",
+  "Terre, terrier, terrain et enterrer sont des mots de la même famille, parce qu'ils ont le même radical, avec ses deux r.",
+  "Lait, laitier, laitage et allaiter sont des mots de la même famille, parce qu'ils ont le même radical : lait. Dans laitier, on entend le t qui reste muet dans lait.",
+  "Chant, chanter et chanteur sont des mots de la même famille, parce qu'ils ont le même radical : chant. Attention, le champ du fermier n'est pas de cette famille : il a un autre radical, comme dans champêtre.",
+  "Jardin, jardinier, jardiner et jardinage sont des mots de la même famille, parce qu'ils ont tous le même radical : jardin.",
+  "Fleur, fleuriste et fleurir sont des mots de la même famille, parce qu'ils ont le même radical : fleur. Le mot fleuve leur ressemble, mais il n'est pas de la famille : son radical est différent.",
+  "Poisson, poissonnier et poissonnerie sont des mots de la même famille, parce qu'ils ont le même radical : poisson. Écoute bien aussi : entre deux voyelles, un seul s chante comme un z, comme dans poison. Pour entendre le son s, il faut deux s, comme dans poisson. Poisson et poison sont des paronymes : deux mots presque pareils, qui ne se distinguent que par un son, et qui n'ont pas du tout le même sens.",
+  "Cheval, chevalier et chevaucher sont des mots de la même famille. Le chevalier, c'est justement celui qui monte à cheval.",
+  "Long, longueur et allonger sont des mots de la même famille, parce qu'ils ont le même radical : long. Dans longueur, on entend le g qui reste muet dans long.",
+  "Froid, refroidir et froideur sont des mots de la même famille, parce qu'ils ont le même radical : froid. Dans refroidir, on a aussi ajouté le préfixe re, au début du mot.",
+  "Dormir, dortoir et endormi sont des mots de la même famille. Le dortoir, c'est la salle où l'on dort.",
+  "Boulanger, boulangère et boulangerie sont des mots de la même famille, parce qu'ils ont le même début, le même radical.",
+  "Le radical, c'est la partie que tous les mots d'une même famille ont en commun. Dans chanteur, chanter et chanson, la partie commune, c'est chant. Le radical est donc chant.",
+  "Le radical, c'est la partie que tous les mots d'une même famille ont en commun. Dans dentiste, dentier et édenté, on retrouve dent, avec son t. Le radical est donc dent.",
+  "Quand on place le préfixe dé devant le verbe faire, on obtient défaire, qui veut dire le contraire. Fabriquer ainsi un mot nouveau à partir d'un autre, cela s'appelle la dérivation.",
+  "Le préfixe re, placé au début du mot, veut dire : encore une fois. Refaire, c'est donc faire de nouveau, comme relire, c'est lire de nouveau, et revoir, voir de nouveau.",
+  "Quand on ajoute le préfixe dé devant le verbe coller, on obtient décoller, qui veut dire le contraire de coller. C'est pareil pour boutonner, qui donne déboutonner.",
+  "Le préfixe in veut dire : pas, le contraire. Mais devant un mot qui commence par un p, il s'écrit avec un m. Le contraire de poli, c'est donc impoli.",
+  "Au mot possible, on ajoute le préfixe in, qui veut dire le contraire, et on obtient impossible. Devant les lettres p, b et m, ce préfixe s'écrit avec un m.",
+  "Le préfixe mé veut dire, lui aussi, le contraire. Quand on l'ajoute à content, on obtient mécontent. C'est pareil pour connu, qui donne méconnu.",
+  "Au mot patient, on ajoute le préfixe in, qui veut dire le contraire, et on obtient impatient. Comme le mot commence par un p, le préfixe s'écrit avec un m.",
+  "Au radical chant, on ajoute le suffixe eur, et on obtient, par dérivation, le mot chanteur. Le suffixe eur, placé à la fin du mot, désigne celui qui fait l'action, comme dans danseur ou nageur.",
+  "Au radical du verbe nager, on ajoute le suffixe eur, et on obtient nageur : celui qui nage.",
+  "Au radical pomm, on ajoute le suffixe ier, et on obtient, par dérivation, le mot pommier. Le suffixe ier sert souvent à former un nom d'arbre, comme dans poirier ou cerisier.",
+  "Au radical de cerise, on ajoute le suffixe ier, et on obtient cerisier : l'arbre qui donne des cerises, comme le pommier donne des pommes.",
+  "Au mot maison, on ajoute le suffixe ette, qui veut dire petit, et on obtient maisonnette : une petite maison. Attention, en ajoutant le suffixe, on double le n.",
+  "Au mot fille, on ajoute le suffixe ette, qui veut dire petit, et on obtient fillette : une petite fille.",
+  "Au radical du verbe laver, on ajoute le suffixe age, et on obtient lavage. Le suffixe age sert à nommer une action, comme dans nettoyage ou bricolage.",
+  "Au radical du verbe laver, on ajoute le suffixe able, et on obtient lavable. Le suffixe able veut dire : qu'on peut. Lavable, c'est donc ce qu'on peut laver, comme jouable, ce qu'on peut jouer.",
+  "Au radical du verbe manger, on ajoute le suffixe able, et on obtient mangeable. On garde le e après le g, pour que le g continue de se prononcer comme dans nous mangeons.",
+  "Au mot chat, on ajoute le suffixe on, et on obtient chaton. Le suffixe on désigne souvent le petit d'un animal, comme l'ourson, le petit de l'ours, ou l'aiglon, le petit de l'aigle.",
+  "Au verbe plier, on ajoute le préfixe dé, et on obtient déplier, qui veut dire le contraire. C'est un mot fabriqué à partir d'un autre : un mot dérivé.",
+]);
+
+oral(B_SONS, [
+  "On écrit bateau. À la fin d'un nom, le son o s'écrit très souvent e, a, u, comme dans gâteau, chapeau ou oiseau.",
+  "On écrit oiseau, avec e, a, u à la fin, comme bateau, gâteau et chapeau.",
+  "On écrit rose. Ici, le son o s'écrit tout simplement avec la lettre o.",
+  "On écrit jaune. Ici, le son o s'écrit avec a et u.",
+  "On écrit gâteau, avec e, a, u à la fin, comme bateau.",
+  "On écrit piano. C'est un mot venu de l'italien, et le son o s'écrit simplement avec un o.",
+  "On écrit cauchemar, avec a et u au début. Et attention : il n'y a ni d ni t à la fin du mot.",
+  "Le poisson nage. Entre deux voyelles, un seul s se prononce comme un z, comme dans maison ou rose. En revanche, deux s, entre deux voyelles, se prononcent s, comme dans poisson, tasse ou glisser. Avec un seul s, on aurait lu poison, ce qui n'est pas du tout la même chose !",
+  "Entre deux voyelles, un seul s se prononce comme un z, comme dans les mots maison, rose ou cerise. En revanche, deux s, entre deux voyelles, se prononcent s, comme dans poisson, tasse ou glisser. Ici, on entend un z : il faut donc un seul s.",
+  "Devant les lettres e et i, la lettre c se prononce s, comme dans glace ou citron. En revanche, devant a, o et u, elle se prononce k, comme dans car, col ou cube. Pour entendre le son s devant le o de garçon, on ajoute donc une cédille sous le c.",
+  "Dans leçon, le c est placé devant un o. Devant a, o et u, la lettre c se prononce k, comme dans col. Pour qu'elle se prononce s, il faut lui mettre une cédille : leçon, comme garçon ou maçon.",
+  "Devant les lettres e et i, la lettre c se prononce déjà s, comme dans cerise ou citron. Dans glace, le c est devant un e : il n'a donc pas besoin de cédille. La cédille ne sert que devant a, o et u.",
+  "Devant les lettres e et i, la lettre g se prononce comme un j, comme dans girafe ou genou. En revanche, devant a, o et u, elle se prononce comme dans gomme ou gare. Dans pigeon, le g est devant un o : pour qu'il se prononce j, on ajoute un e entre les deux.",
+  "Devant les lettres a, o et u, la lettre g se prononce comme dans gare ou gomme. En revanche, devant e et i, elle se prononce comme un j, comme dans girafe. Dans bague, le g est devant un e : pour qu'il garde le son de gomme, on ajoute un u entre les deux.",
+  "Devant les lettres e et i, la lettre g se prononce comme un j, comme dans genou ou gilet. Dans girafe, le g est devant un i : il se prononce donc j, et on l'écrit avec un simple g.",
+  "Devant les lettres m, b et p, on écrit un m au lieu d'un n. Dans jambe, il y a un b après : on écrit a, m.",
+  "Devant un p, on écrit un m au lieu d'un n. Dans lampe, on écrit donc a, m.",
+  "Devant un b, on écrit un m au lieu d'un n. Dans chambre, on écrit donc a, m.",
+  "Devant un b, on écrit un m au lieu d'un n. Dans timbre, on écrit donc i, m.",
+  "Devant un p, on écrit un m au lieu d'un n. Dans pompier, on écrit donc o, m.",
+  "On écrit vent avec e, n, et un t muet à la fin, comme dans les autres mots de la même famille : venter, venteux, éventail. Dans tous ces mots, on retrouve le même radical, vent, avec e, n.",
+  "On écrit enfant : e, n au début, et a, n à la fin. C'est un mot qu'il faut bien regarder pour le retenir.",
+  "On écrit pain, avec a, i, n, comme dans copain ou demain.",
+  "On écrit peinture, avec e, i, n, comme dans peindre ou plein.",
+  "On écrit lapin, avec un seul p.",
+  "On écrit forêt, avec un accent circonflexe et un t à la fin. Ce t, on l'entend dans un mot de la même famille : forestier.",
+  "On écrit poulet, avec e, t à la fin. On entend le t dans poulette.",
+  "On écrit maison, avec a, i.",
+  "Devant les lettres m, b et p, on écrit toujours un m au lieu d'un n : jambe, lampe, emmener, timbre, pompier. Il n'y a que quelques exceptions, comme bonbon.",
+  "Entre deux voyelles, un seul s se prononce comme un z, comme dans les mots rose, maison ou cerise. En revanche, deux s, entre deux voyelles, se prononcent s, comme dans poisson, tasse ou glisser.",
+]);
+
+oral(B_HISTOIRE, [
+  "Le mot heure vient du mot latin hora. Le h du latin est resté dans l'orthographe lexicale française, pour bien montrer d'où vient le mot. On le retrouve dans les mots de la même famille : horaire, horloge, horoscope, et bien d'autres.",
+  "Le mot homme vient du mot latin homo. Le h du latin est resté, et le m s'est doublé.",
+  "Le mot hiver vient du mot latin hibernum. On retrouve le même h dans un mot de la même famille : hiberner, qui veut dire dormir tout l'hiver.",
+  "Le mot herbe vient du mot latin herba. On retrouve le h dans les mots de la même famille : herbier, et herbivore, l'animal qui mange de l'herbe.",
+  "Le mot histoire vient d'un mot grec et latin, historia, qui commençait déjà par un h.",
+  "Le mot hibou imite le cri de l'oiseau dans la nuit : c'est une onomatopée. Comme beaucoup de mots qui imitent un bruit, il commence par un h, qu'on écrit mais qu'on n'entend pas. C'est pareil pour le hoquet, pour hennir, le cri du cheval, et pour huer.",
+  "Le mot ami s'écrit sans h, parce que le mot latin dont il vient, amicus, n'en avait pas. Tous les mots qui commencent par une voyelle n'ont pas de h !",
+  "Le mot orange s'écrit sans h. Il vient d'un mot arabe, naranj, qui n'en avait pas non plus.",
+  "Le mot hôpital vient du mot latin hospitalis : c'est pour cela qu'il a un h. Et l'accent circonflexe remplace un s qui a disparu, mais qu'on retrouve dans un mot de la même famille : hospitalier.",
+  "Le h de huit ne vient pas du latin, où l'on disait octo. Autrefois, le u et le v s'écrivaient de la même façon. On a donc ajouté un h, pour qu'on ne lise pas « vit ».",
+  "Le mot photo vient du mot grec phôs, qui veut dire la lumière. La lettre grecque phi s'écrit en français avec un p et un h.",
+  "Le mot éléphant vient du mot grec elephas : c'est pour cela qu'il s'écrit avec p, h. Et le t muet, à la fin, on l'entend dans un mot de la même famille : éléphanteau, le petit de l'éléphant.",
+  "Le mot dauphin vient du mot grec delphis : c'est pour cela qu'il s'écrit avec p, h.",
+  "Le mot famille vient du mot latin familia, qui s'écrivait avec un f. Le p, h est réservé aux mots qui viennent du grec.",
+  "Le mot fantôme vient d'un mot grec, mais il est passé par le vieux français, qui l'a écrit avec un f. Seuls les mots savants, fabriqués plus tard, ont gardé le p, h du grec, comme phénomène.",
+  "Le mot fête s'écrivait autrefois feste. Le s a disparu, et l'accent circonflexe a pris sa place. On retrouve ce s dans les mots de la même famille : festival et festin.",
+  "Le mot forêt s'écrivait autrefois forest. Le s a disparu, et l'accent circonflexe a pris sa place. On retrouve ce s dans un mot de la même famille : forestier.",
+  "Le mot château vient du mot latin castellum, qui a donné en vieux français chastel. L'accent circonflexe remplace le s, qu'on retrouve dans châtelain.",
+  "Le mot gâteau s'écrivait autrefois gastel. L'accent circonflexe remplace le s qui a disparu, et la fin du mot est devenue e, a, u, comme pour château.",
+  "Le mot fenêtre vient du mot latin fenestra. L'accent circonflexe remplace le s, qu'on retrouve dans un mot de la même famille : défenestrer.",
+  "Le mot bête vient du mot latin bestia. L'accent circonflexe remplace le s, qu'on retrouve dans les mots de la même famille : bestiole et bestial.",
+  "Le mot île vient du mot latin insula. L'accent circonflexe remplace le s, qu'on retrouve dans insulaire. Depuis la réforme de l'orthographe, on peut aussi l'écrire sans accent.",
+  "Autrefois, on écrivait forest. Le s s'est effacé, et l'accent circonflexe est resté à sa place, pour s'en souvenir. Le mot de la même famille forestier, lui, a gardé le s.",
+  "Les lettres p, h montrent que le mot vient du grec, comme dans photo, éléphant, dauphin ou alphabet.",
+  "Le mot horloge est de la même famille que heure. Il vient du latin horologium, qui vient lui-même de hora, l'heure. C'est pour cela que le h est resté.",
+  "Le mot phare vient du nom grec Pharos, l'île où se dressait le grand phare d'Alexandrie. C'est pour cela qu'il s'écrit avec p, h.",
+  "Le mot phrase vient du mot grec phrasis, qui veut dire la façon de parler. C'est pour cela qu'il s'écrit avec p, h.",
+  "Le h de huile ne vient pas du latin, où l'on disait oleum. On l'a ajouté au Moyen Âge, pour qu'on ne lise pas « vile », car le u et le v s'écrivaient de la même façon.",
+  "Le mot hôtel vient du latin hospitale, d'où son h. Il s'écrivait autrefois hostel : l'accent circonflexe remplace le s, qu'on retrouve dans hospitalité.",
+  "Le mot côte vient du mot latin costa. L'accent circonflexe remplace le s, qu'on retrouve dans un mot de la même famille : accoster, qui veut dire aborder la côte.",
+]);
+
+oral(B_HOMOLEX, [
+  "Ver, verre et vert se prononcent pareil, mais ne s'écrivent pas pareil : ce sont des homophones. Le ver de terre s'écrit sans rien après le r. Le verre pour boire prend deux r et un e. Et la couleur vert a un t, qu'on entend dans verte.",
+  "Le verre pour boire s'écrit avec deux r et un e, comme dans un mot de la même famille : verrerie.",
+  "La couleur vert se termine par un t muet. On l'entend dans le féminin, verte, et dans verdure, où il est devenu un d.",
+  "Mère, mer et maire sont des homophones. La mère, la maman, vient du mot latin mater, qu'on retrouve dans maternel.",
+  "La mer, l'eau salée, vient du mot latin mare. On retrouve ce radical dans les mots de la même famille : marin, maritime.",
+  "Le maire dirige la commune. Le mot de la même famille, c'est mairie.",
+  "Le pain s'écrit avec a, i, n. Les mots de la même famille, panier, où l'on mettait le pain, et paner, gardent le radical du mot latin panis.",
+  "Le pin, l'arbre, vient du mot latin pinus. On le retrouve dans pinède, une forêt de pins.",
+  "Le cou, la partie du corps, n'a pas de lettre muette. Le mot de la même famille, c'est collier, qu'on porte autour du cou.",
+  "Le coup a un p muet, qu'on entend dans un mot de la même famille : couper.",
+  "Le champ du fermier a un p muet, qu'on retrouve dans un mot de la même famille : champêtre.",
+  "Le chant a un t muet, qu'on entend dans les mots de la même famille : chanter, chanteur.",
+  "Le poing a un g muet, qu'on entend dans les mots de la même famille : poignée, poignet.",
+  "Le point a un t muet, qu'on entend dans les mots de la même famille : pointu, pointer.",
+  "Le sang a un g muet, qu'on entend dans les mots de la même famille : sanguin, saigner.",
+  "Le nombre cent a un t muet, qu'on entend dans les mots de la même famille : centaine, centime.",
+  "Sans, le contraire de avec, est un mot invariable. On ne peut pas le remplacer par un nombre : ce n'est donc pas le nombre cent.",
+  "Le sel vient du mot latin sal. On le retrouve dans les mots de la même famille : salé, salière, saler.",
+  "La selle du cheval s'écrit avec deux l et un e. Le mot de la même famille, c'est seller, mettre la selle.",
+  "La voix vient du mot latin vox : c'est pour cela qu'elle se termine par un x. Les mots de la même famille sont vocal et vocabulaire.",
+  "La voie, c'est le chemin. Elle vient du mot latin via, qu'on retrouve dans voyage.",
+  "Le vin vient du mot latin vinum. Les mots de la même famille sont vigne et vignoble.",
+  "Le nombre vingt vient du mot latin viginti. Le g et le t sont muets, mais on entend le t dans vingtaine.",
+  "La queue vient du mot latin coda. Il faut retenir son orthographe : q, u, e, u, e, avec deux u.",
+  "Le pot a un t muet, qu'on entend dans un mot de la même famille : potier, celui qui fabrique les pots.",
+  "La peau s'écrit avec e, a, u. Le pot et la peau se prononcent pareil : c'est le sens qui permet de choisir.",
+  "Le nid a un d muet. Il vient du mot latin nidus, et on entend le d dans nidifier, qui veut dire faire son nid.",
+  "Le thon, le poisson, vient du mot grec thunnos : c'est pour cela qu'il s'écrit avec t, h. Il ne faut pas le confondre avec ton livre, ni avec il tond la pelouse.",
+  "Le vœu vient du mot latin votum, et il s'écrit avec o, e collés. Il ne faut pas le confondre avec je veux, du verbe vouloir.",
+  "La pause, c'est un arrêt. Il ne faut pas la confondre avec la pose, du verbe poser. Les deux mots se prononcent pareil : seul le sens permet de choisir.",
+]);
+
+/* --- Les mots à savoir écrire (dictée) : la version orale, par mot --- */
+function oralMots(B, M) { B.forEach((x) => { const o = M[String(x.r).toLowerCase()]; if (o) x.o = o; }); }
+oralMots(B_MOTSCE, {
+  "toujours": "Toujours est un mot composé de deux mots soudés : tous et jours. Toujours, c'est tous les jours. C'est pour cela qu'il garde un s à la fin. C'est un mot invariable : il ne change jamais.",
+  "jamais": "Jamais vient de deux mots du vieux français, ja, qui voulait dire déjà, et mais, qui voulait dire plus. On retrouve donc les lettres a, i de mais. C'est un mot invariable.",
+  "souvent": "Souvent vient du latin. Il se termine par e, n, t, comme vent et dent. C'est un mot invariable.",
+  "beaucoup": "Beaucoup est un mot composé de beau et de coup : un beau coup, c'est-à-dire une grande quantité. C'est pour cela qu'il garde le p muet de coup.",
+  "maintenant": "Maintenant est formé de main et de tenant : en tenant la main, c'est-à-dire tout de suite. Il se termine par a, n, t.",
+  "aujourd'hui": "Aujourd'hui est formé de plusieurs mots : au jour de hui. Le mot hui voulait déjà dire ce jour, en vieux français. C'est pour cela qu'il y a une apostrophe et un h.",
+  "demain": "Demain vient du latin, et voulait dire : à partir du matin. Il se termine par a, i, n. C'est un mot invariable.",
+  "hier": "Hier vient du mot latin heri, qui commençait déjà par un h. Le h latin est resté dans l'orthographe lexicale.",
+  "longtemps": "Longtemps est un mot composé de long et de temps. Il garde le g de long, et le p et le s de temps.",
+  "bientôt": "Bientôt est un mot composé de bien et de tôt. Il garde l'accent circonflexe de tôt.",
+  "ensuite": "Ensuite est formé de en et de suite : à la suite. Les deux mots se sont soudés en un seul.",
+  "depuis": "Depuis est formé de de et de puis, soudés en un seul mot. Il garde le s muet de puis.",
+  "pendant": "Pendant vient du verbe pendre. C'est pour cela qu'il se termine par a, n, t.",
+  "avant": "Avant vient d'un mot latin qui voulait dire devant. Il s'écrit avec a, n, comme dans antérieur.",
+  "après": "Après est formé de à et de près. Il garde l'accent grave et le s muet de près.",
+  "avec": "Avec se termine par un c, qu'on prononce. C'est un petit mot invariable très fréquent : il faut le reconnaître d'un coup d'œil.",
+  "chez": "Chez vient du mot latin casa, qui veut dire la maison. Chez moi, c'est dans ma maison. Il se termine par un z muet.",
+  "dans": "Dans vient du latin, et voulait dire : de l'intérieur. Il se termine par un s muet.",
+  "sans": "Sans vient du mot latin sine. Il se termine par un s muet, comme dans.",
+  "sous": "Sous vient d'un mot latin qui voulait dire en dessous. On le retrouve dans sous-marin et souterrain. Il se termine par un s muet.",
+  "vers": "Vers vient du mot latin versus, qui voulait dire tourné vers. Il se termine par un s muet.",
+  "très": "Très vient du mot latin trans, qui voulait dire au-delà. Le s est resté, et l'accent grave fait entendre le son è.",
+  "trop": "Trop se termine par un p muet. On l'entend parfois, quand le mot suivant commence par une voyelle : trop aimable.",
+  "assez": "Assez s'écrit avec deux s au milieu, et un z muet à la fin.",
+  "encore": "Encore vient d'une expression latine qui voulait dire : d'ici jusqu'à l'heure. Il se termine par un e.",
+  "déjà": "Déjà est formé de dès et de ja, qui voulait dire déjà en vieux français. C'est pour cela qu'il porte deux accents.",
+  "dehors": "Dehors est formé de de et de hors. Il garde le h et le s de hors.",
+  "ici": "Ici vient du latin. C'est un petit mot invariable de trois lettres : i, c, i.",
+  "parce que": "Parce que s'écrit en deux mots : parce, puis que. Il veut dire : pour cette raison que.",
+  "quand": "Quand vient du mot latin quando, qui voulait dire lorsque. Il garde le d du latin, qu'on entend parfois devant une voyelle : quand il vient.",
+  "combien": "Combien est formé de com, qui voulait dire comme, et de bien. On écrit un m devant le b.",
+  "pourquoi": "Pourquoi est un mot composé de pour et de quoi, soudés en un seul mot.",
+  "autour": "Autour est formé de au et de tour. Être autour, c'est faire le tour.",
+  "loin": "Loin vient du latin, et il est de la même famille que long. On l'écrit avec o, i, n, comme dans lointain.",
+  "pomme": "Pomme vient du mot latin pomum, le fruit. On écrit deux m, comme dans les mots de la même famille : pommier, pommade.",
+  "homme": "Homme vient du mot latin homo. On garde le h du latin, et on double le m.",
+  "femme": "Femme vient du mot latin femina. On écrit un e, mais on prononce a. Et le m est doublé.",
+  "ballon": "Ballon est fabriqué à partir de balle, auquel on ajoute le suffixe on. Il garde donc les deux l de balle.",
+  "terre": "Terre vient du mot latin terra, qui avait déjà deux r. On les retrouve dans les mots de la même famille : terrain, terrier, enterrer.",
+  "pierre": "Pierre vient du mot latin petra. On l'écrit avec deux r, comme dans pierreux et empierrer.",
+  "lettre": "Lettre vient du mot latin littera, qui avait deux t. Devant ces deux t, le e n'a pas besoin d'accent.",
+  "carotte": "Carotte vient d'un mot grec. Elle s'écrit avec un seul r, et deux t.",
+  "assiette": "Assiette vient du verbe asseoir : c'était la place où l'on était assis à table. Le mot a gardé les deux s, et prend deux t, comme dans le suffixe ette.",
+  "poisson": "Poisson vient du mot latin piscis. Entre deux voyelles, un seul s se prononce z, comme dans poison. Pour entendre le son s, il faut donc écrire deux s : poisson.",
+  "tasse": "Tasse vient d'un mot arabe. Entre deux voyelles, un seul s se prononcerait z. Pour entendre le son s, on écrit donc deux s.",
+  "ville": "Ville vient du mot latin villa, la grande maison de campagne. Ici, les deux l se prononcent comme un seul l, comme dans village.",
+  "fille": "Fille vient du mot latin filia. Ici, les lettres i, l, l se prononcent comme dans famille.",
+  "personne": "Personne vient du mot latin persona. On double le n, comme dans personnage et personnel.",
+  "nouvelle": "Nouvelle est le féminin de nouveau. Au féminin, le l est doublé, comme dans belle.",
+  "flamme": "Flamme vient du mot latin flamma, qui avait déjà deux m. Flamber et flamboyant sont de la même famille.",
+  "sonnette": "Sonnette est fabriquée à partir du verbe sonner, auquel on ajoute le suffixe ette. Elle prend donc deux n, comme sonner, et deux t, comme le suffixe.",
+  "temps": "Temps vient du mot latin tempus. Le p et le s sont muets, mais on les entend dans un mot savant de la même famille : temporaire.",
+  "corps": "Corps vient du mot latin corpus. Le p et le s sont muets, mais on entend le p dans corporel.",
+  "doigt": "Doigt vient du mot latin digitus. Le g est muet, mais on l'entend dans un mot savant de la même famille : digital.",
+  "heure": "Le mot heure vient du mot latin hora. Le h du latin est resté dans l'orthographe lexicale française, pour bien montrer d'où vient le mot. On le retrouve dans les mots de la même famille : horaire, horloge, horoscope, et bien d'autres.",
+  "hiver": "Hiver vient du mot latin hibernum. On garde le h, comme dans hiberner, dormir tout l'hiver.",
+  "herbe": "Herbe vient du mot latin herba. On garde le h, comme dans herbier et herbivore.",
+  "photo": "Photo est le début du mot photographie, qui vient de deux mots grecs : la lumière, et écrire. Le p, h est la marque du grec.",
+  "éléphant": "Éléphant vient du mot grec elephas. Le p, h reproduit une lettre grecque, le phi.",
+  "forêt": "Forêt s'écrivait autrefois forest. Le s a disparu, et l'accent circonflexe a pris sa place. On retrouve ce s dans forestier.",
+  "fête": "Fête s'écrivait autrefois feste. Le s a disparu, et l'accent circonflexe a pris sa place. On retrouve ce s dans festival et festin.",
+  "château": "Château vient du mot latin castellum, et s'écrivait autrefois chastel. L'accent circonflexe remplace le s, qu'on retrouve dans châtelain.",
+  "tête": "Tête vient du mot latin testa, et s'écrivait autrefois teste. L'accent circonflexe remplace le s qui a disparu.",
+  "fenêtre": "Fenêtre vient du mot latin fenestra. L'accent circonflexe remplace le s, qu'on retrouve dans défenestrer.",
+  "oiseau": "Oiseau vient d'un mot latin qui voulait dire petit oiseau. Il se termine par e, a, u, comme beaucoup de noms : bateau, chapeau.",
+  "monsieur": "Monsieur est formé de mon et de sieur, qui voulait dire seigneur. On prononce messieu, mais on écrit les deux mots soudés : mon, sieur.",
+  "sœur": "Sœur vient du mot latin soror. Elle s'écrit avec les lettres o, e collées, qu'on retrouve dans cœur et œuf.",
+  "œuf": "Œuf vient du mot latin ovum. Il commence par les lettres o, e collées, comme œil.",
+  "cœur": "Cœur vient du mot latin cor. On écrit o, e collés. Le mot savant cordial, qui vient du cœur, est de la même famille.",
+  "yeux": "Yeux est le pluriel de œil, un pluriel très irrégulier. Il commence par un y et se termine par un x.",
+  "automne": "Automne vient du mot latin autumnus. Le m est muet, mais on l'entend dans l'adjectif automnal.",
+  "monde": "Monde vient du mot latin mundus. Il s'écrit avec o, n, et se termine par un e.",
+  "maison": "Maison vient d'un mot latin qui voulait dire : le lieu où l'on reste. Entre deux voyelles, un seul s se prononce z. Ici on entend z : on écrit donc un seul s.",
+});
+/* ============================================================
    LE TEXTE À CORRIGER (le bilan des règles)
    C'est l'exercice que Stéphane faisait avec ses textes de Steinbeck : des fautes glissées dans un texte.
    L'élève touche un mot fautif, le corrige (étiquette verte), puis dit quelle règle explique la faute
@@ -6065,7 +6291,8 @@ function fillMessage(tpl, rep, adulte) {
   }
   return msg;
 }
-const explicationBrute = () => String(game.questions[game.index]?.explication || '').replace(/<table[\s\S]*?<\/table>/g, ' ').replace(/•/g, '');
+/* v15 : la voix lit la version orale de l'explication quand il y en a une (des phrases complètes, sans formules) */
+const explicationBrute = () => String(game.questions[game.index]?.oral || game.questions[game.index]?.explication || '').replace(/<table[\s\S]*?<\/table>/g, ' ').replace(/•/g, '');
 const explicationDite = () => voixMaths(sansFleches(explicationBrute()));
 function showCharacter(camp) {
   const corr = !$('nat-correction').classList.contains('hidden');
@@ -6934,7 +7161,23 @@ function citeLettres(html) {
       return `${a}${art}« ${b1}${l}${b2} »`;
     }))).join('');
 }
-function presenteTableau(html) { return guillemetsInsecables(citeLettres(surligneTermes(guillemette(html)))); }
+/* v15 : en orthographe lexicale, les exemples donnés en liste après « : », « comme dans » ou « De même : »
+   (« : maison, rose, cerise ») sont des mots cités : chacun reçoit ses guillemets, même s'il n'était pas en italique. */
+const MOT_LISTE = String.raw`(?:«[^»]{1,40}»|[\p{Ll}][\p{L}'’-]*(?: [\p{Ll}][\p{L}'’-]*)?)`;
+const LISTE_CITEE = new RegExp(String.raw`((?::|comme dans|comme|ainsi que dans|De même :|par exemple|sont|dans)\s+)(${MOT_LISTE}(?:\s*(?:,|\bou\b|\bet\b)\s*${MOT_LISTE})*)(?=\s*(?:[.;)!?…]|$))`, 'gu');
+function citeListes(html) {
+  if (currentGame?.partie !== 'lexique') return html;
+  return String(html).split(/(<[^>]+>)/).map((x) => (x.startsWith('<') ? x : x.replace(LISTE_CITEE, (m, avant, liste) => {
+    const morceaux = liste.split(/(\s*,\s*(?:(?:et|ou)\s+)?|\s+ou\s+|\s+et\s+)/);
+    const mots = morceaux.filter((y, k) => !(k % 2));
+    if (/^(sont|dans)\s/.test(avant) && mots.length < 2) return m;   /* après « sont » ou « dans », il faut une vraie liste */
+    /* une vraie liste de mots : pas de phrase (au plus deux mots par élément), et pas un mot du cours (radical…) */
+    if (mots.some((w) => !w.startsWith('«') && (TERME_SEUL.test(w) || /^(le|la|les|un|une|des|on|il|elle|ils|c'est|pas|avec|sans|qui|que|de|deux|trois|mais)\b/i.test(w)
+      || /\b(accent|aigu|grave|circonflexe|cédille|tréma|invariables?|majuscule|minuscule|grec|latin|singulier|pluriel|masculin|féminin|toujours|jamais|muet|muette)\b|-$/i.test(w)))) return m;   /* des notions, pas des mots cités */
+    return avant + morceaux.map((y, k) => (k % 2 || y.startsWith('«') ? y : `« ${y} »`)).join('');
+  }))).join('');
+}
+function presenteTableau(html) { return guillemetsInsecables(citeLettres(surligneTermes(citeListes(guillemette(html))))); }
 const LEGENDE_TABLEAU = '<p class="legende-tableau">Sur le tableau : les mots et les morceaux de mots étudiés sont <strong>« entre guillemets »</strong> ; les lettres difficiles sont en <b class="lettre-rouge">rouge</b> ; les mots du cours sont en <span class="terme">jaune</span> : ce sont les notions à savoir définir, qui reviennent dans les quiz de cours.</p>';
 
 /* v13 : LES MÊMES LETTRES EN ROUGE DANS L'EXPLICATION QUE SUR LE MOT DU TABLEAU
