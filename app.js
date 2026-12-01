@@ -1,4 +1,4 @@
-/* MNEMORTHO v15 — app.js (assemblé) */
+/* MNEMORTHO v18 — app.js (assemblé) */
 /* ============================================================
    MNEMORTHO — programme de l'application
    L'orthographe à travers la mémoire, du CE1 à la 3e.
@@ -46,8 +46,12 @@
         les sorciers parlent dans la marge de droite, plus sur le tableau.
    v14 : la voix ne coupe plus les mots dont un morceau est en gras ou en rouge (« lait-ier » : elle lisait « lai… t… ier »).
    v15 : la voix a sa propre version des explications d'orthographe lexicale, en phrases (CE pour commencer) ;
-        au tableau, les mots donnés en exemple après « : » ou « comme dans » reçoivent leurs guillemets. */
-const APP_VERSION = 'v15';
+        au tableau, les mots donnés en exemple après « : » ou « comme dans » reçoivent leurs guillemets.
+   v16 : pas de rouge quand la question porte sur le sens ou la formation du mot (famille, radical, contraire…) ;
+        pas de guillemets sur une lettre du titre coupée par le trou (« la m…son »).
+   v17 : quiz de cours : la réponse (une notion) n'est jamais en rouge, elle est en jaune, et séparée du mot d'avant.
+   v18 : la voix explique en phrases toutes les explications d'orthographe lexicale de 4e – 3e (synonyme : pourquoi les deux y…). */
+const APP_VERSION = 'v18';
 
 const $ = (id) => document.getElementById(id);
 const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -3942,7 +3946,7 @@ reecrit(B_GREC, [
   "Le <strong>ph</strong> montre une étymologie grecque : <em>pharmacie</em> vient de <em>pharmakon</em>, le remède. <em>farine</em> et <em>fenêtre</em> viennent du latin, avec un f.",
   "Le <strong>th</strong> montre une étymologie grecque : <em>théâtre</em> vient de <em>theatron</em>, le lieu d'où l'on regarde.",
   "L'étymologie de <strong>dinosaure</strong> est le grec <em>deinos</em> (terrible) + <em>sauros</em> (lézard) : le « terrible lézard ».",
-  "Le préfixe grec <strong>télé</strong> veut dire « loin » : la télévision fait voir de loin, le télescope regarder au loin.",
+  "Le préfixe grec <strong>télé</strong> veut dire « loin » : la télévision permet de voir de loin, et le télescope permet de regarder au loin.",
   "Le radical grec <strong>biblio</strong> veut dire « le livre » : la bibliothèque est le « coffre à livres » (<em>thêkê</em>, le coffre).",
   "Le préfixe grec <strong>hexa</strong> veut dire « six » : l'hexagone a six côtés.",
   "Le préfixe grec <strong>mono</strong> veut dire « un seul » : un monologue (on parle seul), un monorail.",
@@ -5765,6 +5769,235 @@ oralMots(B_MOTSCE, {
   "maison": "Maison vient d'un mot latin qui voulait dire : le lieu où l'on reste. Entre deux voyelles, un seul s se prononce z. Ici on entend z : on écrit donc un seul s.",
 });
 /* ============================================================
+   v17 : 4e – 3e · LA VOIX A SA PROPRE VERSION DES EXPLICATIONS (orthographe lexicale)
+   Le tableau garde ses notes courtes ; la voix explique la règle en phrases, comme un professeur.
+   ============================================================ */
+oral(B_NOMBRES, [
+  "Quatre-vingts, c'est quatre fois vingt : vingt est multiplié. Quand vingt est multiplié et qu'il termine le nombre, il prend un s. On écrit donc quatre-vingts, avec un s.",
+  "Dans quatre-vingt-cinq, vingt est multiplié, mais il ne termine pas le nombre : il est suivi de cinq. Dans ce cas, il ne prend pas de s. Et depuis la réforme de l'orthographe, on relie tous les mots du nombre par des traits d'union.",
+  "Trois cents, c'est trois fois cent : cent est multiplié. Quand cent est multiplié et qu'il termine le nombre, il prend un s. On écrit donc trois-cents, avec des traits d'union depuis la réforme, ou trois cents, sans traits d'union, selon l'ancienne règle.",
+  "Dans trois-cent-cinq, cent est multiplié, mais il est suivi d'un autre nombre, cinq. Dans ce cas, il ne prend pas de s.",
+  "Le nombre mille est toujours invariable : il ne prend jamais de s, même quand il est multiplié. On écrit donc deux-mille.",
+  "Ici, quatre-vingt ne compte pas une quantité : il donne un numéro, celui de la page. Quand un nombre sert à numéroter, comme la page quatre-vingt ou l'année mille neuf cent, il reste invariable.",
+  "Depuis la réforme de l'orthographe, on relie tous les mots d'un nombre par des traits d'union, même autour de et : vingt-et-un. L'ancienne orthographe, vingt et un, sans traits d'union, reste correcte.",
+  "Million et milliard ne sont pas des adjectifs numéraux comme vingt ou cent : ce sont des noms, comme un millier. Et comme tous les noms, ils prennent un s au pluriel : deux millions.",
+  "Quand demi est placé après le nom, il s'accorde avec ce nom, mais seulement en genre. Ici, il suit heures, et heure est un nom féminin. On écrit donc et demie, avec un e, mais sans s, car il ne s'agit que d'une demi-heure.",
+  "Quand demi est placé devant le nom et relié à lui par un trait d'union, il reste toujours invariable. On écrit donc deux demi-heures, sans e ni s à demi.",
+  "Quand nu est placé devant le nom et relié à lui par un trait d'union, il reste invariable. On écrit donc nu-tête. Placé après le nom, il s'accorderait : la tête nue.",
+  "Quand le mot désigne les habitants d'un pays, c'est un nom propre : il prend une majuscule, les Français. En revanche, quand il désigne la langue, ou quand il est adjectif, comme dans un livre français, il prend une minuscule.",
+  "Ici, français désigne la langue que l'on parle. Quand il désigne une langue, ce mot n'est pas un nom propre : il s'écrit avec une minuscule. On écrit une majuscule seulement quand on parle des habitants : les Français.",
+  "Ici, français est un adjectif : il décrit le vin, il dit d'où il vient. Employé comme adjectif, il s'écrit avec une minuscule. Et n'oublie pas la cédille sous le c, pour entendre le son s devant le a.",
+  "Ici, tous est un pronom : il remplace les personnes, tous les deux. Il se met au pluriel, et on entend d'ailleurs le s à la fin du mot.",
+  "Ici, tout veut dire tout à fait : elles sont tout à fait étonnées. Il joue le rôle d'un adverbe. Devant un adjectif qui commence par une voyelle, comme étonnées, il reste invariable.",
+  "Ici, tout veut dire tout à fait. Mais devant un adjectif féminin qui commence par une consonne, ou par un h aspiré comme honteuses, on l'accorde, pour que ce soit plus agréable à entendre. On écrit donc toutes honteuses.",
+  "Ici, toutes est placé devant le nom qualités, avec son déterminant les. C'est un déterminant qui s'accorde avec le nom : qualités est féminin pluriel, donc on écrit toutes.",
+  "Ici, bon ne décrit pas les fleurs : il dit comment elles sentent. Il complète le verbe sentir, comme un adverbe. Or un adverbe est toujours invariable : on écrit donc bon, sans marque de pluriel.",
+  "Ici, fort ne décrit pas les personnes : il dit comment elles parlent. Il complète le verbe, comme un adverbe, et il reste donc invariable.",
+  "Ici, cher ne décrit pas les objets : il dit combien ils coûtent. Il complète le verbe coûter, comme un adverbe, et il reste donc invariable.",
+  "Près de veut dire presque, environ : environ mille personnes. Dans ce sens, on écrit près, avec un accent grave et un s. Prêt, avec un t, voudrait dire préparé.",
+  "Ici, vingt est seul : il n'est pas multiplié. Il ne prend donc pas de s. Il ne prend un s que quand il est multiplié et qu'il termine le nombre, comme dans quatre-vingts.",
+  "Milliard est un nom, comme million. Il se termine par un d, et il prendrait un s au pluriel : deux milliards.",
+  "Ci-joint reste invariable quand il est placé en tête de phrase, ou devant un nom sans déterminant. En revanche, placé après le nom, il s'accorde comme un adjectif : les documents ci-joints.",
+  "Placé devant le nom, excepté joue le rôle d'une préposition, comme sauf : il reste invariable. C'est la même chose pour vu, passé ou compris.",
+  "Bords est ici un nom commun : il s'écrit avec une minuscule. Seine, en revanche, est le nom propre d'un fleuve : il prend une majuscule.",
+  "Les habitants d'une ville ou d'un pays sont désignés par un nom propre : il prend une majuscule. On écrit donc les Parisiens. L'adjectif, lui, s'écrirait avec une minuscule : un café parisien.",
+  "Ici, la République désigne une institution unique, celle de la France. Le nom d'une institution unique prend une majuscule.",
+  "En français, les jours de la semaine et les mois de l'année s'écrivent avec une minuscule : lundi trois mai. Ce ne sont pas des noms propres.",
+]);
+
+oral(B_ETYMO, [
+  "Hôtel et hôpital viennent du même mot latin, hospitale. Quand un même mot latin a donné deux mots français, on parle de doublets. Le mot populaire, hôtel, s'est usé dans la bouche des gens pendant des siècles : il a perdu son s, remplacé par un accent circonflexe. Le mot savant, hôpital, a été repris plus tard par des lettrés, et il a gardé le s, qu'on entend dans hospitalier.",
+  "Le mot latin fragilis a donné deux mots français. Le mot populaire, frêle, a beaucoup changé en passant de bouche en bouche. Le mot savant, fragile, a été repris tel quel par des lettrés, et il ressemble encore beaucoup au latin.",
+  "Le mot latin legalis, qui veut dire conforme à la loi, a donné deux mots. Le mot populaire, loyal, s'est transformé avec le temps. Le mot savant, légal, est resté tout proche du latin.",
+  "Le mot latin auscultare a donné le mot populaire écouter, et le mot savant ausculter. Quand le médecin ausculte, il écoute ton cœur et tes poumons.",
+  "Le mot latin causa a donné deux mots : le mot populaire chose, qui a beaucoup changé, et le mot savant cause, qui est resté proche du latin.",
+  "Le mot latin integer, qui veut dire entier, intact, a donné le mot populaire entier, et les mots savants intègre et intégral. Une personne intègre est restée entière, honnête, sans faute.",
+  "Le mot latin separare a donné deux mots : le mot populaire sevrer, et le mot savant séparer. Quand on sèvre un bébé, on le sépare du lait de sa mère.",
+  "Le g muet de doigt vient du mot latin digitus. On ne l'entend pas dans doigt, mais on le retrouve dans les mots savants de la même famille, comme digital.",
+  "Le p muet de sept vient du mot latin septem. On l'entend dans septembre, qui était autrefois le septième mois de l'année, et dans septuagénaire, quelqu'un qui a soixante-dix ans.",
+  "Le d de poids est une erreur d'autrefois. Des savants ont cru que poids venait du latin pondus, le poids, et ils ont ajouté un d. En réalité, le mot vient de pensum, ce qui est pesé, où il n'y a pas de d. C'est ce qu'on appelle une fausse étymologie.",
+  "Le mot legs, ce qu'on lègue à quelqu'un, vient en réalité de laisser, qu'on écrivait autrefois lais. Mais on l'a confondu avec le verbe léguer, et on lui a ajouté un g et un s qu'on ne prononce pas.",
+  "Au Moyen Âge, la lettre u et la lettre v s'écrivaient de la même façon. Pour qu'on ne lise pas « vile » au lieu de « huile », ou « vit » au lieu de « huit », on a ajouté un h au début de ces mots. Ce h ne vient donc pas du latin, qui disait oleum, octo et ostrea.",
+  "On a longtemps cru que nénuphar venait du grec, et on lui a donné le p, h des mots grecs. En réalité, il vient de l'arabe et du persan. C'est pourquoi la réforme de l'orthographe propose aussi nénufar, avec un f, plus fidèle à son origine.",
+  "Le mot latin caput veut dire la tête. Il a donné le mot populaire chef, celui qui est à la tête, et des mots savants : capitaine, capital, et décapiter, qui veut dire couper la tête.",
+  "Le mot latin oculus veut dire l'œil. Il a donné le mot populaire œil, et des mots savants qui ont gardé son radical : oculaire, oculiste, binoculaire.",
+  "Le mot latin aqua veut dire l'eau. Il a donné le mot populaire eau, qui a beaucoup changé, et des mots savants qui ont gardé le radical latin : aquarium, aquatique, aqueduc.",
+  "Le mot latin lac, lactis, veut dire le lait. Il a donné le mot populaire lait, et des mots savants comme lactique et lactose. Remarque le t de allaiter, qui vient aussi de là.",
+  "Le mot latin nox, noctis, veut dire la nuit. Il a donné le mot populaire nuit, et des mots savants qui ont gardé le radical noct : nocturne, et noctambule, celui qui se promène la nuit.",
+  "Le mot latin mare veut dire la mer. Il a donné les mots marin, maritime et marée.",
+  "Le mot dent vient du latin dens, dentis. Mais les Grecs avaient un autre mot pour la dent : odous, odontos. On le retrouve dans orthodontiste, le médecin qui redresse les dents, car orthos veut dire droit.",
+  "Le mot grec episkopos a donné le mot populaire évêque, qui a beaucoup changé, et le mot savant épiscopal, qui veut dire de l'évêque, et qui est resté proche du grec.",
+  "L'accent circonflexe de hôpital remplace un s qui a disparu : on écrivait autrefois hospital. On retrouve ce s dans hospitalier.",
+  "L'accent circonflexe de bête remplace un s qui a disparu : on écrivait autrefois beste. On retrouve ce s dans bestiole et bestiaire.",
+  "L'accent circonflexe de croûte remplace un s qui a disparu. Le mot vient du latin crusta, qu'on retrouve dans crustacé, l'animal à carapace, et dans incruster.",
+  "L'accent circonflexe de âne remplace un s qui a disparu : on écrivait autrefois asne. Le mot vient du latin asinus, qu'on retrouve dans asinien.",
+  "En ancien français, on disait disner. Le s a disparu, et l'accent circonflexe a pris sa place. Depuis la réforme de l'orthographe, on peut aussi écrire diner, sans accent.",
+  "Orthographe vient de deux mots grecs : orthos, qui veut dire droit, correct, et graphein, qui veut dire écrire. L'orthographe, c'est donc l'art d'écrire correctement.",
+  "Le mot ennui vient de l'expression latine in odio, qui voulait dire en haine. Avoir quelque chose en haine, c'était le détester. Avec les siècles, le sens s'est beaucoup affaibli : aujourd'hui, l'ennui, c'est seulement le fait de s'ennuyer.",
+  "Le mot travail viendrait du latin tripalium, un instrument de torture fait de trois pieux. Le sens a beaucoup évolué depuis ! Les spécialistes des mots en discutent d'ailleurs encore.",
+  "Le mot copain vient de deux mots latins : cum, qui veut dire avec, et panis, qui veut dire le pain. Le copain, c'est donc celui avec qui on partage son pain, comme le compagnon.",
+]);
+
+oral(B_PREFIXES, [
+  "Le préfixe grec a, placé devant un mot, veut dire sans, ou pas. On l'appelle le a privatif. Amoral veut donc dire sans morale. Devant une voyelle, il devient an, comme dans anormal ou analphabète.",
+  "Analphabète est formé du préfixe an, qui veut dire sans, et du mot alphabet. Un analphabète ne connaît pas l'alphabet : il ne sait ni lire ni écrire. Le préfixe a devient an devant une voyelle.",
+  "Le préfixe grec dys veut dire mal, difficilement. On le retrouve dans dyslexie, la difficulté à lire, et dans dysfonctionnement, un mauvais fonctionnement. Il ne faut pas le confondre avec le préfixe dis, qui veut dire la séparation, comme dans disparaître.",
+  "D'habitude, le préfixe anti veut dire contre, comme dans antivol, et le préfixe anté veut dire avant, comme dans antérieur. Antidater est une exception : ici, anti veut dire avant. Antidater une lettre, c'est y mettre une date plus ancienne que la vraie.",
+  "Le préfixe anti veut dire contre. Un antivol est un objet qui protège contre le vol.",
+  "Le préfixe anté, avec un é, veut dire avant. Antérieur, c'est ce qui vient avant, comme un antécédent. Il ne faut pas le confondre avec anti, qui veut dire contre.",
+  "Le préfixe grec hémi veut dire demi, la moitié. Un hémisphère est donc la moitié d'une sphère, et un hémicycle, la moitié d'un cercle.",
+  "Le préfixe inter veut dire entre. International veut donc dire entre plusieurs nations. Il ne faut pas le confondre avec intra, qui veut dire à l'intérieur, comme dans intraveineux.",
+  "Le préfixe intra veut dire à l'intérieur, dedans. Une piqûre intramusculaire se fait à l'intérieur d'un muscle.",
+  "Le préfixe con veut dire avec. Mais devant les lettres m, b et p, son n devient un m, comme pour le son an devant ces lettres. Avec porter, on obtient donc comporter, et avec battre, combattre.",
+  "Le préfixe con veut dire avec. Devant un mot qui commence par un l, son n se transforme en l : il s'assimile à la lettre suivante. Avec laborer, qui voulait dire travailler, on obtient donc collaborer, avec deux l. Collaborer, c'est travailler avec quelqu'un.",
+  "Le préfixe con veut dire avec. Devant un mot qui commence par un r, son n se transforme en r. Avec respondre, on obtient donc correspondre, avec deux r.",
+  "Le préfixe con veut dire avec. Devant une voyelle, il se réduit à co. Avec exister, on obtient donc coexister, exister ensemble, comme dans coopérer.",
+  "Accommoder est formé du préfixe latin ad et du mot commode. Le d du préfixe s'est transformé en c devant le c de commode : d'où les deux c. Et commode a déjà deux m. C'est un piège célèbre : deux c et deux m.",
+  "Acquiescer vient du latin, du préfixe ad et du verbe quiescere, qui veut dire se reposer. Le d du préfixe s'est transformé en c devant le q : d'où le c, q. Et le verbe latin avait un s, c : on les garde aussi. Acquiescer, c'est donner son accord.",
+  "Déboiser est formé du préfixe dé, qui veut dire enlever, et du mot bois. Déboiser, c'est enlever les arbres.",
+  "Le préfixe re veut dire de nouveau. Devant une consonne, il s'écrit sans accent : relire, refaire. Devant une voyelle, il prend souvent un accent aigu : réécrire.",
+  "Réécrire, c'est écrire de nouveau. Devant une voyelle, le préfixe re prend un accent aigu : ré, puis écrire. On accepte aussi récrire.",
+  "Maladroit est formé du préfixe mal et du mot adroit. Le préfixe mal veut dire mal, pas bien, comme dans malhonnête. Le préfixe mé a le même sens, comme dans mécontent.",
+  "Le préfixe grec péri veut dire autour. Le périmètre, c'est la mesure du tour d'une figure, et la périphérie, ce qui est autour du centre.",
+  "Le préfixe super veut dire au-dessus. Superposé veut donc dire placé au-dessus d'autre chose.",
+  "Réorganiser, c'est organiser de nouveau. Devant une voyelle, comme le o de organiser, le préfixe re prend un accent aigu : ré.",
+  "Le préfixe in veut dire pas, le contraire. Devant un mot qui commence par un l, son n se transforme en l. Avec lisible, on obtient donc illisible, avec deux l : qu'on ne peut pas lire.",
+  "Le préfixe in veut dire pas. Devant un mot qui commence par un r, son n se transforme en r. Avec réparable, on obtient donc irréparable, avec deux r.",
+  "Le préfixe in veut dire pas. Devant un m, il s'écrit im. Avec mangeable, on obtient donc immangeable, avec deux m : un m pour le préfixe, et un m pour le radical.",
+  "Enterrer est formé du préfixe en, qui veut dire dans, et du mot terre, qui a deux r. Enterrer, c'est mettre en terre.",
+  "Le préfixe en, qui veut dire rendre, devient em devant les lettres b, m et p. Avec belle, on obtient donc embellir : rendre plus beau.",
+  "Le préfixe latin in veut dire dans, et e veut dire hors de. Avec le verbe mergere, qui veut dire plonger, on obtient immerger, plonger dans, et émerger, sortir de l'eau. Ce sont deux contraires.",
+  "Le préfixe pré veut dire avant. La préhistoire, c'est le temps d'avant l'histoire, avant l'invention de l'écriture. Il ne faut pas le confondre avec pro, qui veut dire en avant, comme dans projeter.",
+  "Proscrire veut dire interdire, mettre hors de la loi. Il ne faut pas le confondre avec prescrire, qui veut dire ordonner : le médecin prescrit des médicaments.",
+]);
+
+oral(B_FAMILLES2, [
+  "Honneur s'écrit avec deux n. Attention, c'est un piège : les mots de la même famille honorer et honorable n'en ont qu'un seul. Il faut retenir les deux à part.",
+  "Honorer s'écrit avec un seul n, même si honneur en a deux. Dans cette famille, seul honneur double le n.",
+  "Sonner s'écrit avec deux n, comme sonnerie et sonnette. Mais sonore et sonorité, qui sont de la même famille, n'en ont qu'un seul.",
+  "Sonore s'écrit avec un seul n, comme sonorité, alors que sonner en a deux.",
+  "Charrette s'écrit avec deux r, et deux t à cause du suffixe ette. Attention : chariot, de la même famille, n'a qu'un seul r.",
+  "Comptable vient du verbe compter, qui vient lui-même du latin computare. Le p du latin est resté dans toute la famille, même si on ne l'entend pas : compter, comptable, compteur.",
+  "Combatif s'écrit avec un seul t, alors que combattre en a deux. C'est une exception à retenir. Depuis la réforme de l'orthographe, on accepte aussi combattif, avec deux t.",
+  "Combattre s'écrit avec deux t, comme battre, dont il est formé.",
+  "Nommer s'écrit avec deux m. Mais les mots savants de la même famille, nominal et nomination, n'en ont qu'un seul.",
+  "Nomination s'écrit avec un seul m, comme nominal, alors que nommer en a deux.",
+  "Attraper est formé du préfixe a et du mot trappe, le piège. Il prend deux t, mais un seul p, alors que trappe en a deux. C'est un piège à retenir.",
+  "Trappe, le piège, s'écrit avec deux p. Attention, attraper, de la même famille, n'en a qu'un.",
+  "Boursouflé s'écrit avec un seul f, alors que souffler en a deux. Depuis la réforme de l'orthographe, on accepte aussi boursoufflé, avec deux f, pour rapprocher les deux mots.",
+  "Souffler s'écrit avec deux f.",
+  "Régal est un nom masculin : il ne prend pas de e à la fin.",
+  "Résumer s'écrit avec un seul m.",
+  "Buée est un nom féminin qui se termine par é, e. Beaucoup de noms féminins qui se terminent par le son é s'écrivent ainsi, comme la journée ou l'arrivée.",
+  "Traditionnel est formé de tradition et du suffixe el. Quand on ajoute ce suffixe à un nom en ion, le n se double : traditionnel, comme personnel ou rationnel. Au féminin, on double aussi le l : traditionnelle.",
+  "Professionnel s'écrit avec un seul f, deux s, et deux n, car on ajoute le suffixe el au mot profession. Au féminin, le l se double aussi : professionnelle.",
+  "Raisonnable vient du verbe raisonner, qui a deux n. Le mot garde ces deux n.",
+  "Sympathique vient de deux mots grecs : sun, qui veut dire avec, et pathos, qui veut dire souffrir. Être sympathique, c'était à l'origine souffrir avec quelqu'un, partager ce qu'il ressent. La lettre grecque upsilon s'écrit y en français, et le thêta s'écrit t, h.",
+  "Excellent s'écrit avec x, c au début, puis deux l.",
+  "Accès s'écrit avec deux c, un accent grave sur le e, et un s muet à la fin.",
+  "Patinoire est un nom féminin en oire, comme une baignoire ou une mâchoire.",
+  "Carrefour s'écrit avec deux r au début, et un seul f.",
+  "Rappeler est formé du préfixe re et du verbe appeler : d'où les deux p. À l'infinitif, il n'a qu'un l. Mais il en prend deux quand la syllabe suivante est muette : il rappelle.",
+  "Intervention vient du verbe intervenir, auquel on ajoute le suffixe tion.",
+  "Respecter ne prend pas d'accent sur le premier e : devant deux consonnes, ici s et p, le e se prononce déjà è, sans qu'on ait besoin d'accent.",
+  "Talent se termine par e, n, t.",
+  "Dévouement vient du verbe dévouer. On garde le e de dévouer, même s'il est muet. Attention : dénuement et remerciement suivent la même règle.",
+]);
+
+oral(B_PARONYMES2, [
+  "Irruption et éruption sont des paronymes : deux mots presque pareils, mais de sens différents. Faire irruption, c'est entrer brusquement, avec le préfixe in, qui veut dire dans, devenu ir devant le r. Une éruption, au contraire, c'est une sortie brusque, comme celle d'un volcan, avec le préfixe e, qui veut dire hors de.",
+  "Une éruption est une sortie brusque, comme quand le volcan crache sa lave. Le mot est formé du préfixe e, qui veut dire hors de, et du verbe latin rumpere, rompre. Ne le confonds pas avec irruption, qui est une entrée brusque.",
+  "Effraction et infraction sont des paronymes. Une effraction, c'est le fait de briser une serrure ou une porte pour entrer. Une infraction, c'est une faute contre la loi. Ici, le voleur a cassé la porte : c'est une effraction.",
+  "Une infraction est une faute contre une règle ou une loi, comme rouler trop vite. Ne la confonds pas avec une effraction, qui est le fait de briser une porte.",
+  "Imminent et éminent sont des paronymes. Imminent veut dire qui va arriver très bientôt : le danger est imminent. Éminent veut dire remarquable.",
+  "Éminent veut dire remarquable, supérieur aux autres : un éminent professeur. Ne le confonds pas avec imminent, qui veut dire qui va arriver très bientôt.",
+  "Infliger et affliger sont des paronymes. Infliger, c'est imposer une peine, une punition. Affliger, c'est rendre triste.",
+  "Affliger, c'est faire de la peine, rendre triste. Ne le confonds pas avec infliger, qui veut dire imposer une punition.",
+  "Prodige et prodigue sont des paronymes. Un prodige, c'est un enfant extraordinaire, très doué. Une personne prodigue, c'est quelqu'un qui dépense trop, comme l'enfant prodigue de la Bible.",
+  "Prodigue veut dire qui dépense trop, qui gaspille. Ne le confonds pas avec un prodige, un enfant extraordinaire.",
+  "Recouvrer et recouvrir sont des paronymes. Recouvrer, c'est retrouver ce qu'on avait perdu : la santé, la vue. Recouvrir, c'est couvrir de nouveau. Ici, le malade a retrouvé la santé : il l'a recouvrée.",
+  "Recouvrir, c'est couvrir entièrement. Son participe passé est recouvert. Ne le confonds pas avec recouvré, du verbe recouvrer, qui veut dire retrouver.",
+  "Collision et collusion sont des paronymes. Une collision, c'est un choc entre deux véhicules. Une collusion, c'est une entente secrète entre des personnes.",
+  "Prolongations et prolongement sont des paronymes. Les prolongations, c'est le temps qu'on ajoute à la fin d'un match. Le prolongement, c'est ce qui allonge quelque chose dans l'espace, comme une route.",
+  "Le prolongement, c'est ce qui allonge quelque chose dans l'espace : le prolongement d'une rue. Les prolongations, elles, ajoutent du temps à un match.",
+  "Allocution et allocation sont des paronymes. Une allocution, c'est un discours : le mot vient du latin loqui, parler. Une allocation, c'est une somme d'argent versée.",
+  "Une allocation est une somme d'argent versée régulièrement. Ne la confonds pas avec une allocution, qui est un discours.",
+  "Inclinaison et inclination sont des paronymes. L'inclinaison, c'est la pente, comme celle d'un toit. L'inclination, c'est un penchant, un goût pour quelque chose.",
+  "Une inclination est un goût, un penchant : une inclination pour la musique. Ne la confonds pas avec l'inclinaison, qui est la pente d'un toit.",
+  "Perpétrer et perpétuer sont des paronymes. Perpétrer, c'est commettre un crime. Perpétuer, c'est faire durer toujours.",
+  "Perpétuer, c'est faire durer toujours, comme dans perpétuel. Ne le confonds pas avec perpétrer, qui veut dire commettre un crime.",
+  "Conjecture et conjoncture sont des paronymes. Une conjecture, c'est une supposition. La conjoncture, c'est la situation, l'ensemble des circonstances.",
+  "La conjoncture, c'est l'ensemble des circonstances, la situation, par exemple économique. Ne la confonds pas avec une conjecture, qui est une supposition.",
+  "Évoquer et invoquer sont des paronymes. Évoquer, c'est rappeler à la mémoire. Invoquer, c'est appeler à l'aide un dieu, ou avancer une raison.",
+  "Invoquer une raison ou une excuse, c'est l'avancer pour se justifier. Ne le confonds pas avec évoquer, qui veut dire rappeler un souvenir.",
+  "Acceptation et acception sont des paronymes. L'acceptation, c'est le fait d'accepter quelque chose. L'acception, c'est l'un des sens d'un mot.",
+  "L'acception d'un mot, c'est l'un de ses sens. Un mot peut avoir plusieurs acceptions. Ne la confonds pas avec l'acceptation, le fait d'accepter.",
+  "Désœuvré veut dire sans ouvrage, sans rien à faire. Le mot est formé avec œuvre : on garde donc les lettres o, e collées.",
+  "Enfreindre une règle, c'est ne pas la respecter. Ce verbe se conjugue comme peindre ou éteindre, avec e, i, n. On retrouve la même famille dans infraction.",
+  "Renverser et reverser sont des paronymes. Renverser, c'est faire tomber. Reverser, c'est verser de nouveau.",
+]);
+
+oralMots(B_MOTS43, {
+  "accommoder": "Accommoder est formé du préfixe latin ad, et du mot commode. Le d du préfixe s'est transformé en c devant le c de commode : on obtient donc deux c. Et commode a déjà deux m. Retiens bien : deux c, et deux m.",
+  "acquiescer": "Acquiescer, c'est donner son accord. Le mot vient du latin, du préfixe ad et du verbe quiescere, qui veut dire se reposer. Le d du préfixe s'est transformé en c devant le q : d'où le c, q. Ensuite, on garde le s, c du verbe latin.",
+  "agressif": "Agressif vient d'un verbe latin qui veut dire attaquer. Attention : en français, il n'a qu'un seul g, alors que le mot anglais en a deux. Il a ensuite deux s, et le suffixe if.",
+  "apercevoir": "Apercevoir est formé du préfixe a et du verbe percevoir. Il n'a qu'un seul p, alors que apparaître, par exemple, en a deux. C'est une exception à retenir.",
+  "appeler": "Appeler vient du latin appellare, formé avec le préfixe ad, qui veut dire vers. Le d s'est transformé en p devant le p : d'où les deux p. À l'infinitif, il n'a qu'un seul l, mais il en prend deux quand la syllabe suivante est muette : j'appelle.",
+  "carrousel": "Carrousel vient de l'italien. Il s'écrit avec deux r, et un seul s, qui se prononce comme un z, car il est placé entre deux voyelles.",
+  "connexion": "Connexion vient du latin, du préfixe cum, qui veut dire avec, et du verbe nectere, qui veut dire lier. Le n du préfixe s'ajoute au n du verbe : d'où les deux n. Et il s'écrit avec un x, comme connexe.",
+  "développement": "Développement est formé du préfixe dé, du même radical que dans envelopper, et du suffixe ment. Il a un seul l, et deux p.",
+  "envelopper": "Envelopper est formé du préfixe en, et du même radical que développer. Comme lui, il a un seul l, et deux p.",
+  "occurrence": "Occurrence vient du latin, du préfixe ob et du verbe currere, qui veut dire courir. Le b du préfixe s'est transformé en c devant le c : d'où les deux c. Et le verbe courir lui donne ses deux r, comme dans courrier.",
+  "personnalité": "Personnalité est formé de personnel, auquel on ajoute le suffixe ité. Il garde les deux n de personne.",
+  "rationnel": "Rationnel est formé du mot ration, qui veut dire la raison, et du suffixe el. Quand on ajoute ce suffixe, le n se double. Attention, rationalité n'en a qu'un !",
+  "succinct": "Succinct veut dire court, résumé. Il vient du latin succinctus, qui voulait dire retroussé, raccourci. Il garde deux c au milieu, et c, t à la fin.",
+  "traditionnel": "Traditionnel est formé du mot tradition et du suffixe el. Le n se double, comme dans exceptionnel ou personnel.",
+  "ressusciter": "Ressusciter vient du latin, du préfixe re et du verbe suscitare, qui veut dire réveiller. Il s'écrit avec deux s, pour garder le son s, puis s, c, comme dans le verbe latin.",
+  "abasourdi": "Abasourdi vient d'un vieux mot d'argot, basourdir, qu'on a rapproché du mot sourd. Il n'a qu'un seul s, qui se prononce comme un z, entre deux voyelles.",
+  "ambiguïté": "Ambiguïté est formé de l'adjectif ambigu, auquel on ajoute le suffixe ité. Le tréma, les deux points sur le i, indique qu'il faut prononcer le u séparément. Depuis la réforme de l'orthographe, on peut aussi le placer sur le u.",
+  "amphithéâtre": "Amphithéâtre vient du grec : le préfixe amphi, qui veut dire autour, et theatron, le théâtre. Dans un amphithéâtre, les gradins sont tout autour de la scène. Le p, h et le t, h sont des marques du grec.",
+  "anonyme": "Anonyme vient du grec : le préfixe an, qui veut dire sans, et le mot onoma, le nom, qui prend la forme onuma dans les mots composés. Un anonyme, c'est quelqu'un sans nom. Le son u des Grecs s'écrivait avec la lettre upsilon, que les Romains ont transcrite par un y : d'où le y d'anonyme.",
+  "catastrophe": "Catastrophe vient du grec katastrophê, qui veut dire le renversement, formé avec le préfixe kata, vers le bas. La lettre grecque phi s'écrit p, h en français.",
+  "chrysanthème": "Chrysanthème vient de deux mots grecs : khrusos, l'or, et anthemon, la fleur. C'est la fleur d'or. Les lettres c, h se prononcent comme un k, l'upsilon grec s'écrit y, et le thêta s'écrit t, h.",
+  "enthousiasme": "Enthousiasme vient du grec : en, dans, et theos, le dieu. Être enthousiaste, c'était à l'origine être inspiré par un dieu. Le thêta grec s'écrit t, h.",
+  "hypothèse": "Hypothèse vient du grec : le préfixe hupo, qui veut dire sous, et thesis, ce qu'on pose. Une hypothèse, c'est ce qu'on pose à la base d'un raisonnement. Le mot grec commençait par un souffle, qui s'écrit h. L'upsilon s'écrit y, et le thêta, t, h.",
+  "mythologie": "Mythologie vient de deux mots grecs : muthos, le récit, et logos, l'étude. Le son u grec, l'upsilon, s'écrit y, et le thêta s'écrit t, h.",
+  "paralysie": "Paralysie vient du grec paralusis, formé du préfixe para et du verbe luein, qui veut dire délier. Le son u grec, l'upsilon, s'écrit y en français.",
+  "phénomène": "Phénomène vient du grec phainomenon, ce qui apparaît. La lettre grecque phi s'écrit p, h. Remarque aussi les deux accents différents : un accent aigu sur le premier e, un accent grave sur le second.",
+  "psychiatre": "Psychiatre vient de deux mots grecs : psukhê, l'âme, et iatros, le médecin. C'est le médecin de l'âme. L'upsilon grec s'écrit y, et ici, les lettres c, h se prononcent comme un k.",
+  "rhétorique": "Rhétorique vient du grec rhêtorikê, l'art de bien parler. En grec, le r du début de ce mot était accompagné d'un souffle : on l'écrit donc r, h.",
+  "synonyme": "Synonyme vient de la langue grecque. Il est composé du préfixe sun, qui veut dire avec, ensemble, et du mot onoma, le nom, qui prend la forme onuma dans les mots composés. Les synonymes sont des mots qui vont ensemble, parce qu'ils ont presque le même sens. Pourquoi les deux y ? Les Grecs écrivaient le son u avec une lettre à eux, l'upsilon. Les Romains l'ont recopiée avec la lettre y, et le français a gardé ce y. Comme il y a un upsilon dans sun et un autre dans onuma, synonyme a deux y.",
+  "théorème": "Théorème vient du grec theôrêma, ce que l'on contemple. Le thêta grec s'écrit t, h. Remarque les deux accents : aigu, puis grave.",
+  "labyrinthe": "Labyrinthe vient du grec laburinthos, le palais du Minotaure en Crète. L'upsilon grec s'écrit y, puis il y a un i, et le thêta s'écrit t, h.",
+  "aiguille": "Aiguille vient d'un mot latin qui voulait dire petite pointe. Dans g, u, i, le u se prononce : aiguille.",
+  "asthme": "Asthme vient du grec asthma, le souffle court. En français, le t, h ne se prononce pas : on dit asme.",
+  "automne": "Automne vient du latin autumnus. Le m est muet, mais on l'entend dans l'adjectif automnal.",
+  "condamner": "Condamner vient du latin, du préfixe cum et du verbe damnare. Le m est muet, mais on l'entend dans damnation, de la même famille.",
+  "exaucer": "Exaucer est une ancienne forme du verbe exhausser, qui veut dire élever. Exaucer un vœu, c'est l'élever jusqu'à le réaliser. Le mot s'écrit sans h, et sans double s.",
+  "fusil": "Fusil vient du latin populaire focile, la pierre qui fait du feu. Le l final ne se prononce pas.",
+  "gageure": "Gageure est formé du verbe gager, qui veut dire parier, et du suffixe ure. Le e placé après le g sert seulement à faire prononcer le g comme un j. On prononce donc gajure.",
+  "heureusement": "Heureusement est formé à partir du féminin heureuse, auquel on ajoute le suffixe ment. On garde donc le e du féminin.",
+  "magnétique": "Magnétique vient du grec magnês, la pierre d'aimant de Magnésie. Il s'écrit avec g, n, et le suffixe ique.",
+  "mœurs": "Mœurs vient du latin mores, les coutumes. Il s'écrit avec les lettres o, e collées, et un s à la fin, car le mot s'emploie toujours au pluriel.",
+  "paraître": "Paraître vient du latin. L'accent circonflexe sur le i, devant le t, est devenu facultatif depuis la réforme de l'orthographe.",
+  "poêle": "Poêle vient du latin patella, le petit plat. On prononce poile, mais on écrit o, ê, avec un accent circonflexe.",
+  "sculpture": "Sculpture vient du latin sculptura. Le p ne se prononce pas, mais il est resté dans l'orthographe lexicale.",
+  "tempérament": "Tempérament vient du latin temperamentum, le bon mélange. Il est de la même famille que tempérer. Il s'écrit avec un seul p, et un accent aigu.",
+  "vaccin": "Vaccin vient du latin vacca, la vache. Le premier vaccin, contre la variole, a été fabriqué à partir d'une maladie des vaches. Il s'écrit avec deux c.",
+  "accueil": "Accueil est le nom de la famille d'accueillir. Il a deux c, puis u, e, pour que le c garde le son k devant le e, puis i, l.",
+  "bénéfique": "Bénéfique vient du latin, de bene, bien, et facere, faire. Bénéfique veut dire qui fait du bien.",
+  "exhaustif": "Exhaustif vient du verbe latin exhaurire, qui veut dire épuiser, formé avec le préfixe ex. Il garde un h après le x. Une liste exhaustive épuise le sujet : elle est complète.",
+  "exigence": "Exigence vient du verbe exiger, avec le suffixe ence. Attention : l'adjectif s'écrit exigeant, avec un e après le g.",
+  "indispensable": "Indispensable est formé du préfixe in, qui veut dire pas, du radical de dispenser, et du suffixe able. C'est ce dont on ne peut pas se passer.",
+  "négligence": "Négligence s'écrit avec le suffixe ence. Attention : le participe présent s'écrit négligeant, avec un e, et l'adjectif négligent, sans e.",
+  "occasionnel": "Occasionnel est formé du mot occasion et du suffixe el. Il a deux c, un seul s, et deux n.",
+  "plébiscite": "Plébiscite vient du latin plebiscitum, formé de plebs, le peuple, et scitum, la décision. C'est une décision du peuple. Il s'écrit avec s, c.",
+  "quiproquo": "Quiproquo vient de l'expression latine quid pro quo, qui veut dire une chose pour une autre. Les trois mots latins sont soudés en un seul.",
+  "récurrent": "Récurrent vient du latin, du préfixe re et du verbe currere, courir. Il garde les deux r de courir, comme dans courrier.",
+  "subtil": "Subtil vient du latin subtilis, qui veut dire fin, délicat. Il se termine par un l, et s'écrit subtile au féminin.",
+  "vraisemblable": "Vraisemblable est formé de vrai et de semblable. Le s se prononce s, et non z, car c'est le début du mot semblable.",
+});
+/* ============================================================
    LE TEXTE À CORRIGER (le bilan des règles)
    C'est l'exercice que Stéphane faisait avec ses textes de Steinbeck : des fautes glissées dans un texte.
    L'élève touche un mot fautif, le corrige (étiquette verte), puis dit quelle règle explique la faute
@@ -7079,6 +7312,13 @@ function lettresDeLExplication(mot, explication) {
 /* le mot en HTML, avec ses lettres difficiles en rouge */
 function motEnRouge(mot, { autres = [], lexique = false, explication = '' } = {}) {
   const S = new Set();
+  /* v17 : si une mauvaise réponse ne diffère que par la majuscule (« Français » / « français »), la question porte
+     sur la majuscule : seule cette lettre-là est en rouge */
+  const casse = autres.map(String).filter((b) => b !== mot && b.toLowerCase() === mot.toLowerCase());
+  if (casse.length) {
+    casse.forEach((b) => [...mot].forEach((c, i) => { if (c !== [...b][i]) S.add(i); }));
+    return [...mot].map((c, i) => (S.has(i) ? `<b class="lettre-rouge">${esc(c)}</b>` : esc(c))).join('');
+  }
   /* on ne compare qu'avec les mauvaises réponses qui sont des variantes d'écriture du même mot (golf / golfe),
      pas avec des réponses de sens différent (qui mange / qui vit) */
   const proches = autres.filter((b) => b && b !== mot && ressemblance(mot, String(b)) >= 0.6).map(String);
@@ -7089,7 +7329,7 @@ function motEnRouge(mot, { autres = [], lexique = false, explication = '' } = {}
   const bases = proches.filter((b) => mot.toLowerCase().startsWith(b.toLowerCase()));
   const communes = diffs.length ? [...diffs[0]].filter((i) => diffs.every((d) => d.has(i))) : [];
   if (!lexique && bases.length) bases.forEach((b) => lettresQuiDifferent(mot, b).forEach((i) => S.add(i)));
-  else if (!lexique && communes.length) communes.forEach((i) => S.add(i));
+  else if (communes.length) communes.forEach((i) => S.add(i));   /* v17 : aussi en lexique : « français » contre « Francais » et « Français », c'est le f minuscule qui compte, pas le ç */
   else diffs.forEach((d) => d.forEach((i) => S.add(i)));
   if (lexique && !/\s/.test(mot.trim())) lettresPieges(mot).forEach((i) => S.add(i));
   lettresDeLExplication(mot, explication).forEach((i) => S.add(i));
@@ -7101,18 +7341,29 @@ function ecritSurTableau(q) {
   if (!mot || mot.length > 140 || typeof q.saisie?.bonne === 'number') return;
   const lexique = currentGame?.partie === 'lexique' || q.saisie?.type === 'mot';
   const autres = (q.choix || []).map((c) => String(c.v)).filter((v) => v !== mot);
-  const rouge = motEnRouge(mot, { autres, lexique, explication: q.explication });
+  /* v16 : en orthographe lexicale, le rouge sert seulement quand on cherche COMMENT s'écrit un mot (un trou dans le mot,
+     « la bonne écriture », une dictée). Quand on cherche un mot de la même famille, un radical, un contraire, un mot
+     formé avec un suffixe…, la question porte sur le sens et la formation du mot : pas de rouge, tout reste en blanc. */
+  const texteQ = String(q.enonce || '').replace(/<[^>]+>/g, '');
+  const orthographe = !!q.saisie || !/même famille|radical|contraire|préfixe|suffixe|celui qui|celle qui|ce qu'on|l'action de|le petit d|l'arbre qui|une petite|un petit|veut dire|signifie|formé|dérivé|le nom de|l'adjectif|l'adverbe/i.test(texteQ);
+  /* v17 : dans un quiz de cours, la réponse est une notion (« une lettre muette ») : jamais de rouge, le terme du cours en jaune */
+  const quizCours = !!(currentGame?.quizCours || currentGame?.quiz);
+  const rouge = quizCours ? esc(mot) : (currentGame?.partie === 'lexique' && (!orthographe || (/\s/.test(mot.trim()) && !q.saisie)))   /* une réponse en plusieurs mots (« quatre pieds ») est un sens, pas une orthographe */ ? esc(mot) : motEnRouge(mot, { autres, lexique, explication: q.explication });
   const html = `<span class="mm-ecrit">${rouge.includes('lettre-rouge') ? rouge : surligneTermes(rouge)}</span>`;
   /* la réponse peut être une partie de mot (« t » de tricot, « am » de lampe) : elle se colle dans le mot, en rouge */
   const morceau = (el) => { const av = el.previousSibling?.textContent || '', ap = el.nextSibling?.textContent || ''; return /\p{L}$/u.test(av) || /^\p{L}/u.test(ap); };
   const rougeTout = `<b class="lettre-rouge">${esc(mot)}</b>`;
   const trou = document.querySelector('#nat-sentence .mm-trou') || [...document.querySelectorAll('#nat-sentence .mm-enonce strong')].find((x) => x.textContent.trim() === '…');
   if (trou) {
+    if (quizCours || (morceau(trou) && /\s/.test(mot.trim()))) {
+      const av = trou.previousSibling?.textContent || '', ap = trou.nextSibling?.textContent || '';
+      trou.outerHTML = `${/[^\s(«]$/u.test(av) ? ' ' : ''}${html}${/^[\p{L}«]/u.test(ap) ? ' ' : ''}`; return;
+    }   /* une notion ou plusieurs mots : un mot à part, avec son espace */
     if (morceau(trou)) { trou.outerHTML = `<span class="mm-ecrit colle">${mot.length <= 4 ? rougeTout : rouge}</span>`; return; }
     trou.outerHTML = html; return;
   }
   const dansMot = [...document.querySelectorAll('#nat-sentence .mm-enonce strong')].find((x) => x.textContent.includes('…'));
-  if (dansMot && mot.length <= 4) { dansMot.innerHTML = dansMot.innerHTML.replace('…', `<span class="mm-ecrit colle">${rougeTout}</span>`); return; }
+  if (dansMot && mot.length <= 4 && !quizCours) { dansMot.innerHTML = dansMot.innerHTML.replace('…', `<span class="mm-ecrit colle">${rougeTout}</span>`); return; }
   const en = document.querySelector('#nat-sentence .mm-enonce');
   if (en) en.insertAdjacentHTML('beforeend', `<span class="mm-ecrit-ligne">${html}</span>`);
 }
@@ -7153,7 +7404,7 @@ function guillemetsInsecables(html) { return String(html).replace(/«(?:\s|&nbsp
 /* v13 : une lettre citée est une citation : « le h », « deux s », « un ch » s'écrivent le « h », deux « s », un « ch ».
    On ne touche qu'aux lettres seules (ou aux groupes ch, ph, th, gu, qu, gn et aux consonnes doubles) placées après
    le, la, un, une, deux, du, au, seul, double, d'un, pour ne pas prendre « a » ou « y » dans une phrase ordinaire. */
-const LETTRE_CITEE = /(^|[^\p{L}'’])((?:le|la|les|un|une|deux|trois|du|au|seul|double|d['’]un|l['’]autre)\s+)((?:<b class="lettre-rouge">)?)(ch|ph|th|gu|qu|gn|ss|ll|tt|mm|nn|rr|pp|ff|cc|[b-df-hj-np-tv-xzé]|[aeiouy])((?:<\/b>)?)(?=[\s,.;:!?)]|$)/giu;
+const LETTRE_CITEE = /(^|[^\p{L}'’])((?:le|la|les|un|une|deux|trois|du|au|seul|double|d['’]un|l['’]autre)\s+)((?:<b class="lettre-rouge">)?)(ch|ph|th|gu|qu|gn|ss|ll|tt|mm|nn|rr|pp|ff|cc|[b-df-hj-np-tv-xzé]|[aeiouy])((?:<\/b>)?)(?=[\s,.;:!?)])/giu;   /* v16 : pas en fin de morceau (« la m… » du titre, coupé par le trou, n'est pas une lettre citée) */
 function citeLettres(html) {
   return String(html).split(/(<(?!\/?b\b)[^>]+>)/).map((x) => (x.startsWith('<') ? x
     : x.replace(LETTRE_CITEE, (m, a, art, b1, l, b2) => {
@@ -7164,7 +7415,7 @@ function citeLettres(html) {
 /* v15 : en orthographe lexicale, les exemples donnés en liste après « : », « comme dans » ou « De même : »
    (« : maison, rose, cerise ») sont des mots cités : chacun reçoit ses guillemets, même s'il n'était pas en italique. */
 const MOT_LISTE = String.raw`(?:«[^»]{1,40}»|[\p{Ll}][\p{L}'’-]*(?: [\p{Ll}][\p{L}'’-]*)?)`;
-const LISTE_CITEE = new RegExp(String.raw`((?::|comme dans|comme|ainsi que dans|De même :|par exemple|sont|dans)\s+)(${MOT_LISTE}(?:\s*(?:,|\bou\b|\bet\b)\s*${MOT_LISTE})*)(?=\s*(?:[.;)!?…]|$))`, 'gu');
+const LISTE_CITEE = new RegExp(String.raw`((?::|comme dans|comme|ainsi que dans|De même :|par exemple|sont|dans)\s+)(${MOT_LISTE}(?:\s*(?:,|\bou\b|\bet\b)\s*${MOT_LISTE})*)(?=\s*[.;)!?])`, 'gu');   /* pas devant « … » : c'est un trou à remplir, pas la fin d'une liste */
 function citeListes(html) {
   if (currentGame?.partie !== 'lexique') return html;
   return String(html).split(/(<[^>]+>)/).map((x) => (x.startsWith('<') ? x : x.replace(LISTE_CITEE, (m, avant, liste) => {
