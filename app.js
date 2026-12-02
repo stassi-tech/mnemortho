@@ -1,4 +1,4 @@
-/* MNEMORTHO v23 — app.js (assemblé) */
+/* MNEMORTHO v24 — app.js (assemblé) */
 /* ============================================================
    MNEMORTHO — programme de l'application
    L'orthographe à travers la mémoire, du CE1 à la 3e.
@@ -55,8 +55,9 @@
    v20 : questions d'étymologie 4e – 3e reformulées par Stéphane (« Quel est le mot savant de la même famille ? »).
    v21 : la question sur « évêque » reprend la même forme.
    v22 : Mon compte prend le même chemin que dans Mnemart (accueil du compte, paramètres techniques, personnalisation, fiche du joueur, scores).
-   v23 : bilan 2 en orthographe lexicale, à chaque niveau : le test de rapidité (le mot s'affiche 2, 5 ou 10 secondes, puis on l'écrit de mémoire). */
-const APP_VERSION = 'v23';
+   v23 : bilan 2 en orthographe lexicale, à chaque niveau : le test de rapidité (le mot s'affiche 2, 5 ou 10 secondes, puis on l'écrit de mémoire).
+   v24 : test de rapidité : le choix des secondes reste dans la marge pendant la partie, pour en changer sans revenir au début. */
+const APP_VERSION = 'v24';
 
 const $ = (id) => document.getElementById(id);
 const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -6368,6 +6369,7 @@ function showQuestion() {
   clearTimeout(rapideMinuteur);
   $('nat-listen-button').classList.remove('hidden');
   $('mm-zone').classList.remove('rapide-cache');
+  if (!q.rapide) $('rapide-marge')?.remove();
   $('nat-sentence').innerHTML = `<span class="mm-enonce">${presenteTableau(nbspFr(q.enonce.replace(/^(?:Écris le mot que tu entends :|Quelle est la bonne écriture \?)<br>/, '')))}</span>${q.figure ? `<span class="mm-figure">${q.figure}</span>` : ''}`;
   clearTimeout(minuteurSorcier);
   $('nat-character-stage').innerHTML = '';
@@ -7724,13 +7726,16 @@ function questionsRapides(e) {
 }
 
 /* le choix du temps, sur l'écran « Ce jeu t'attend » */
-function rapideChoixHtml() {
-  return `<span class="rapide-choix" role="radiogroup" aria-label="Temps d'affichage du mot"><span class="rapide-choix-titre">Le mot reste affiché :</span>${[2, 5, 10].map((d) => `<label><input type="radio" name="rapide-duree" value="${d}"${d === rapideDuree ? ' checked' : ''} /><span>${d} secondes</span></label>`).join('')}</span>`;
+function rapideChoixHtml(nom = 'rapide-duree') {
+  return `<span class="rapide-choix" role="radiogroup" aria-label="Temps d'affichage du mot"><span class="rapide-choix-titre">Le mot reste affiché :</span>${[2, 5, 10].map((d) => `<label><input type="radio" name="${nom}" value="${d}"${d === rapideDuree ? ' checked' : ''} /><span>${nom === 'rapide-duree' ? `${d} secondes` : `${d} s`}</span></label>`).join('')}</span>`;
 }
 document.addEventListener('change', (ev) => {
-  if (ev.target.name !== 'rapide-duree') return;
+  if (!/^rapide-duree/.test(ev.target.name)) return;
   rapideDuree = Number(ev.target.value);
   try { localStorage.setItem('mnemortho-rapide', String(rapideDuree)); } catch (e) {}
+  /* si le mot est encore affiché, il repart avec le nouveau temps */
+  const q = game.questions?.[game.index];
+  if (q?.rapide && !game.repondu && document.querySelector('#nat-sentence .rapide-mot')) rapideMontre(q);
 });
 
 /* la question : le mot s'affiche, une barre se vide, puis le mot disparaît et la case apparaît */
@@ -7740,6 +7745,10 @@ function rapideMontre(q) {
   z.classList.add('rapide-cache');
   $('nat-listen-button').classList.add('hidden');
   $('nat-instruction').textContent = 'Regarde bien le mot !';
+  /* v24 (Stéphane : pouvoir changer le temps sans revenir au début) : le choix des secondes reste dans la marge,
+     au-dessus de la case et de « Valider » ; un changement compte dès le mot suivant */
+  if (!$('rapide-marge')) z.insertAdjacentHTML('beforebegin', `<div id="rapide-marge">${rapideChoixHtml('rapide-duree-marge')}</div>`);
+  document.querySelectorAll('input[name^="rapide-duree"]').forEach((r) => { r.checked = Number(r.value) === rapideDuree; });
   $('nat-sentence').innerHTML = `<span class="mm-enonce rapide-enonce"><span class="rapide-mot">${motEnRouge(q.rep, { lexique: true, explication: q.explication })}</span><span class="rapide-barre"><span style="animation-duration:${rapideDuree}s"></span></span></span>`;
   rapideMinuteur = setTimeout(() => {
     if (game.questions[game.index] !== q || game.repondu) return;

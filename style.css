@@ -1,5 +1,5 @@
 /* ============================================================
-   MNEMORTHO v23 — feuille de style
+   MNEMORTHO v24 — feuille de style
    Reprend l'interface de Mnemart (ambiance de base « Salon Renoir » : beige / bronze),
    bandeau fixe en haut, mosaïque floutée à l'accueil, grille de jeu en deux colonnes.
    ============================================================ */
@@ -1159,3 +1159,6 @@ body.lefty .quiz-grid > * { direction:ltr; }
 .rapide-choix label { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
 .rapide-choix input { width:18px; height:18px; accent-color:var(--accent); }
 .rapide-enonce .mm-ecrit { font-size:2.2em; }
+/* v24 : le choix des secondes, dans la marge pendant le test de rapidité */
+#rapide-marge .rapide-choix { justify-content:flex-start; gap:6px 14px; margin:0 0 14px; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:#fff; font-size:.9rem; }
+#rapide-marge .rapide-choix-titre { text-align:left; font-size:.85rem; }
